@@ -433,6 +433,18 @@
   // so the source of truth stays behind the workspace's own access control.
   const PROJECT_LINKS = [
     {
+      match: "alert-incident-response",
+      href: "/alert-incident-response/flowchart.html",
+      label: "How it works (flow chart)",
+      icon: svg('<rect x="3" y="4" width="7" height="6" rx="1.5" /><rect x="14" y="14" width="7" height="6" rx="1.5" /><path d="M6.5 10v4a3 3 0 0 0 3 3H14" />'),
+    },
+    {
+      match: "alert-incident-response",
+      href: "/alert-incident-response/documentation.html",
+      label: "Documentation",
+      icon: svg('<path d="M9 3h6a1 1 0 0 1 1 1v1H8V4a1 1 0 0 1 1-1z" /><rect x="4" y="5" width="16" height="16" rx="2" /><path d="M8 11h8M8 15h5" />'),
+    },
+    {
       match: "web-recording-analyst",
       href: "/web-recording-analyst-docs.html",
       label: "Documentation & flow chart",
@@ -620,6 +632,12 @@
   // the demo videos use, since these are dense enough to need full screen.
   const PROJECT_IMAGE = [
     {
+      match: "alert-incident-response",
+      src: "/media/alert-incident-response-flow.png",
+      caption: "Process flow",
+      alt: "Flow from an alert arriving to a decision: dedupe and parse, close on recovery, reply still firing on a repeat, open one incident, then page at once or wait for the check person; a normal reply resolves without a page, and a passed clock pages on-call.",
+    },
+    {
       match: "web-recording-analyst",
       src: "/media/web-recording-analyst-flow.png",
       caption: "Process flow",
@@ -678,6 +696,10 @@
   // Tech chips per project — every entry appears verbatim in that project's
   // write-up; this only controls which ones get surfaced as chips.
   const PROJECT_STACK = [
+    {
+      match: "alert-incident-response",
+      stack: ["Python", "FastAPI", "SQLite", "PagerDuty", "Zoho Flow", "Lark / Feishu", "Claude", "Docker", "nginx"],
+    },
     {
       match: "web-recording-analyst",
       stack: ["Python", "FastAPI", "SQLAlchemy", "SQLite", "ffmpeg", "Claude", "Groq", "Lark OAuth", "nginx", "systemd"],
