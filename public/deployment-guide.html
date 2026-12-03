@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Emergency Flow Automation — Deployment Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="doc.css" />
+</head>
+<body>
+<header class="doc-bar">
+  <div class="doc-bar-inner">
+    <a class="back" href="index.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6" /></svg>
+      Back to profile
+    </a>
+  </div>
+  <div class="doc-progress"></div>
+</header>
+<div class="wrap">
+  <h1>P1/P0 automation bot architecture</h1>
+<blockquote><em>"These documentation explain how I deployed this project from scratch, including the tools, technologies, and services I used to build this automation.</em><br/><em>Additionally, this automation is based on our current SOP process, which has been automated to help our team respond more quickly whenever a critical or major issue occurs.</em><br/><em>Since these types of incidents require immediate identification and resolution, automating the process helps reduce response time and ensures the appropriate teams are notified as quickly as possible."</em></blockquote>
+<h2>Project Requirements</h2>
+<p>These documents explain how I deployed this project from scratch, including the tools, technologies, and services required to build this automation.</p>
+<h3>Cloud Provider</h3>
+<ul>
+<li><strong>Alibaba Cloud</strong> – Hosts the server where the automation runs.</li>
+<li><strong>systemd</strong> – Keeps the Python application running 24/7 as a service.</li>
+<li><strong>NGINX</strong> – Acts as a reverse proxy and provides HTTPS/SSL for secure communication.</li>
+<ul>
+<li>Regarding the cloud provider, if you just want to try the project first or perform some testing, you can run everything locally. I recommend using Python with a virtual environment (<code>venv</code>) and using <strong>ngrok</strong> to host your API like (FastAPI) for testing.</li>
+</ul>
+</ul>
+<pre class="code-block"><code class="lang-bash">    # 1. Create and activate a Python virtual environment, then install the required dependencies.
+    python3 -m venv .venv &amp;&amp; source .venv/bin/activate
+    pip install -r requirements.txt
+    
+    # 2. (First-time setup only) Create the environment files from the templates,
+    # then update them with your actual development values.
+    # If you already have .env and .env.dev files, skip this step to avoid overwriting them.
+    
+    cp env.example .env
+    cp env.dev.example .env.dev
+    
+    # Open the .env and .env.dev files and replace the placeholder values
+    # with your actual development secrets and configuration.
+    
+    # 3. Start the application in the foreground.
+    ENV_PROFILE=dev bash scripts/run_dev.sh
+    
+    # 4. In a separate terminal, start an ngrok tunnel.
+    ngrok http 8000
+    
+    # ngrok will generate a public URL, for example:
+    https://ab12cd.ngrok-free.app
+    
+    # 5. Configure the ngrok URL as the webhook endpoint
+    in the Lark Developer Console.
+    Event Subscription → Request URL:
+    https://ab12cd.ngrok-free.app/lark/webhook
+    </code></pre>
+<h3>Code for automation</h3>
+<ul>
+<li><strong>Python</strong> – The primary language used to build this automation. However, the choice of programming language depends on your preference and use case. Some developers may prefer <strong>Node.js</strong>, as it is more familiar to them.</li>
+<li><strong>Python Packages</strong> – Install the required dependencies listed in <code>requirements.txt</code>.</li>
+</ul>
+<h3>Lark Bot Development</h3>
+<ul>
+<li><strong>Lark Developer Console</strong> – Used to create and configure the bot.</li>
+<ul>
+<li>Configure the required permissions and scopes.</li>
+<li>Set up URL request lark webhook</li>
+<li>Choose between using the official Lark SDK or implementing your own HTTP requests.</li>
+<ul>
+<li>And take note if you choose SDK, you don't need to setup anymore like nginx , domains and etc related to HTTP requests</li>
+</ul>
+<li>Refer to the Lark documentation for the specific APIs and implementation that best fit your automation requirements.</li>
+</ul>
+</ul>
+<h3>AI</h3>
+<ul>
+<li><strong>Claude</strong> – The LLM used to help with code implementation, problem-solving, and agentic workflows during development.</li>
+</ul>
+<h3>Version Control</h3>
+<ul>
+<li><strong>GitHub</strong> – Used to store the project's source code, manage version control, and push changes to the repository before pulling them to the server for deployment.</li>
+<li><strong>Jenkins (Optional)</strong> – Used to automate deployments from the development environment to production. I use Jenkins because my bot has two separate environments: <strong>Development (Dev)</strong> and <strong>Production (Prod)</strong>.</li>
+</ul>
+<p>This diagram illustrates the complete workflow of every request sent to the Lark (Feishu) APIs.</p>
+<p class="img-wrap"><img src="attachments/emergency-flow-automation/architecture/image 10.png" alt="image.png" loading="lazy" /></p>
+<p>You can view the complete architecture and learn how it works - https://larkopsai-architecture.netlify.app/</p>
+<h2>Deployment</h2>
+<h3>Setup python and claude code</h3>
+<p>We start by taking an agentic method, where we use <strong>Claude</strong> as our AI coding assistant to help us design and implement the code.</p>
+<p>Once the implementation is complete, the code is deployed to the server, where it runs automation.</p>
+<p>I use <strong>Visual Studio Code</strong> as my IDE, although you can also use <strong>PyCharm</strong> or any IDE you prefer.</p>
+<p>Once you have installed Visual Studio Code, open the integrated terminal to begin the setup process.</p>
+<p class="img-wrap"><img src="attachments/emergency-flow-automation/architecture/888a9eb0-d479-41a6-817b-4bf85af84979.jpeg" alt="888a9eb0-d479-41a6-817b-4bf85af84979.jpeg" loading="lazy" /></p>
+<p>Install Claude Code in your VS code terminal</p>
+<p>https://code.claude.com/docs/en/overview</p>
+<p class="img-wrap"><img src="attachments/emergency-flow-automation/architecture/img_v3_02141_dd5125b6-a65e-42ce-a9aa-dda2f1e456hu.jpg" alt="img_v3_02141_dd5125b6-a65e-42ce-a9aa-dda2f1e456hu.jpg" loading="lazy" /></p>
+<p>Put these to your terminal</p>
+<pre class="code-block"><code class="lang-bash"># 1. Install Claude Code. # Note: Check which shell you are using first, as the installation steps may vary depending on your shell.
+curl -fsSL https://claude.ai/install.sh | bash
+
+# 3. Once done installing start Claude Code to check if it is already working
+claude</code></pre>
+<p class="img-wrap"><img src="attachments/emergency-flow-automation/architecture/image 14.png" alt="image.png" loading="lazy" /></p>
+<p>go to extension \> search for Claude Code then install</p>
+<p class="img-wrap"><img src="attachments/emergency-flow-automation/architecture/c024cd44-69ee-4198-9e73-c08720c372d9.jpeg" alt="c024cd44-69ee-4198-9e73-c08720c372d9.jpeg" loading="lazy" /></p>
+<p>Once done installing Claude extension on VS code, you can use the code Claude beside</p>
+<p class="img-wrap"><img src="attachments/emergency-flow-automation/architecture/55a2569b-a5f2-444a-8e87-435380c3060e.jpeg" alt="55a2569b-a5f2-444a-8e87-435380c3060e.jpeg" loading="lazy" /></p>
+<p>I recommend two ways of using <strong>Claude Code</strong>. You can either use the <strong>Claude Code extension</strong> directly within your IDE, where it appears alongside your code, or use <strong>Claude Code</strong> from the terminal.</p>
+<p>If you choose to use the terminal, make sure you are inside your project's root directory before running the <code>claude</code> command. This allows Claude Code to recognize the correct project, understand its structure, and configure it accordingly.</p>
+<p class="img-wrap"><img src="attachments/emergency-flow-automation/architecture/image 11.png" alt="image.png" loading="lazy" /></p>
+<h3>Setup Github</h3>
+<p>Once your project is ready, push it to your GitHub repository for version control and backup.</p>
+<p>By the way, these are the repositories for my project. I maintain two separate repositories.</p>
+<p>Prod - https://github.com/Renzel025/lark-ops-ai</p>
+<p>Dev - https://github.com/Renzel025/lark-ops-ai-dev</p>
+<p>But for now, just focus on your own repo . No need to make two repos like this</p>
+<p>Create your own repository on <strong>GitHub</strong>. You can also use <strong>GitLab</strong> or any other Git-based platform, as long as you can push your code to a remote repository for version control and to keep track of your changes.</p>
+<p class="img-wrap"><img src="attachments/emergency-flow-automation/architecture/image 9.png" alt="image.png" loading="lazy" /></p>
+<h3>Set Up Git and Push Your Project</h3>
+<p>At your local terminal, run the following commands. Before proceeding, make sure <strong>Git</strong> is installed on your local machine.</p>
+<h4>Install Git</h4>
+<p>If Git is not installed, run:</p>
+<pre class="code-block"><code class="lang-bash">xcode-select --install    # Install Git
+git --version             # Verify that Git is installed</code></pre>
+<h4>Configure Git</h4>
+<p>Set your Git username and email address:</p>
+<pre class="code-block"><code class="lang-bash">git config --global user.name "your-github-username"
+git config --global user.email "your-email@example.com"</code></pre>
+<h4>Configure <code>.gitignore</code></h4>
+<p>Before pushing your project to GitHub, create a <code>.gitignore</code> file to exclude files and directories that should not be committed. The most important entries are <code>.env</code> and <code>.venv</code></p>
+<p>Why do we need to git ignore it</p>
+<p>.env - Contains secrets and sensitive credentials. Committing this file can result in a security breach.</p>
+<p>.venv - Contains the local Python virtual environment. It isn't a security risk, but it should be excluded to keep the repository clean and avoid unnecessary files.</p>
+<p>The <code>.gitignore</code> file below is an example of the configuration I use in my project.</p>
+<pre class="code-block"><code class="lang-bash">cd /path/to/your-project
+
+cat &gt; .gitignore &lt;&lt;'EOF'
+.env
+.env.*
+!.env.example
+__pycache__/
+*.pyc
+.venv/
+venv/
+.DS_Store
+*.xlsx
+*.log
+EOF</code></pre>
+<h4>Initialize the Repository and Push to GitHub</h4>
+<p>Once the <code>.gitignore</code> file is configured, initialize the Git repository and push your project to the remote repository you created on GitHub.</p>
+<pre class="code-block"><code class="lang-bash">cd /path/to/your-project
+
+git init
+git add .
+git commit -m "Initial commit"
+git branch -M main
+git remote add origin https://github.com/USER/NEW-REPO.git
+git push -u origin main</code></pre>
+<blockquote><strong>Note:</strong> Replace <code>https://github.com/USER/NEW-REPO.git</code> with the URL of your own GitHub repository.</blockquote>
+<h2>Create ECS (ALIBABA CLOUD) </h2>
+<p>Proceed to create your ECS (your server) on Alibaba cloud</p>
+<p class="img-wrap"><img src="attachments/emergency-flow-automation/architecture/image 18.png" alt="image.png" loading="lazy" /></p>
+<p>The UI is quite long, so you can simply scroll down. One important thing to note is that you must create a <strong>key pair</strong> for your server. This provides secure SSH access, meaning only users who have the corresponding private key will be able to connect to the server via SSH.</p>
+<p class="img-wrap"><img src="attachments/emergency-flow-automation/architecture/a702872d-945c-452d-bb8d-18f340b80a3d.jpeg" alt="a702872d-945c-452d-bb8d-18f340b80a3d.jpeg" loading="lazy" /></p>
+<ul>
+<li><strong>Choose the Singapore region</strong> — that's where our Lark cloud is (<code>open-sg.larksuite.com</code> / <code>casinoplus.sg.larksuite.com</code>). It lowers the latency of <strong>every Lark event and API call</strong>.</li>
+</ul>
+<h5>Create EIP</h5>
+<p>To assign a fixed public IP address to your ECS server, click <strong>Fixed Public IP Address</strong> and configure the required settings, such as selecting <strong>Pay As You Go</strong>, just as you did when creating the server.</p>
+<p>Once the fixed public IP has been created, associate it with your ECS instance, so it remains the same even if the server is restarted or stopped.</p>
+<p class="img-wrap"><img src="attachments/emergency-flow-automation/architecture/c001530c-66a0-40bc-81f9-0b45a8840f39.jpeg" alt="c001530c-66a0-40bc-81f9-0b45a8840f39.jpeg" loading="lazy" /></p>
+<p>This is just an sample when EIP is created</p>
+<p class="img-wrap"><img src="attachments/emergency-flow-automation/architecture/image 2.png" alt="image.png" loading="lazy" /></p>
+<p>Click <strong>Associate with Resource</strong>, then select <strong>ECS</strong>, and choose the created instance to which you want to apply this EIP</p>
+<p class="img-wrap"><img src="attachments/emergency-flow-automation/architecture/image 3.png" alt="image.png" loading="lazy" /></p>
+<p>Why do we need a fixed public IP address?</p>
+<p>A fixed public IP address prevents issues with your domain configuration. If your ECS instance uses a dynamic public IP, the IP address may change whenever the instance is stopped and started again. When that happens, the DNS record for your domain will point to the old IP address, and your application will no longer be reachable until you update the DNS record.</p>
+<p>By using a fixed public IP address (EIP), your domain will always point to the same IP, eliminating the need to reconfigure your DNS records whenever the ECS instance is restarted.</p>
+<h5>Pull Project Repo</h5>
+<p>Once done setting up your ECS server you can try to access by using ssh</p>
+<pre class="code-block"><code class="lang-bash">ssh -i ~/path/to/your-key.pem root@&lt;server-ip&gt;</code></pre>
+<h6>Setup git inside the ECS server</h6>
+<pre class="code-block"><code class="lang-bash"># Install Git (if not installed)
+sudo yum install git -y      # or apt install git -y
+git --version
+
+# Set your Git identity
+git config --global user.name "your-github-username"
+git config --global user.email "your-email@example.com"
+
+# Clone the repo
+git clone https://github.com/USER/NEW-REPO.git
+cd NEW-REPO</code></pre>
+<p>can try to use tree command on your repo to check all the contents</p>
+<p class="img-wrap"><img src="attachments/emergency-flow-automation/architecture/image 7.png" alt="image.png" loading="lazy" /></p>
+<p>Since we've already cloned our project repository onto the ECS server, the next step is to install Python 3.8, the required packages and dependencies, configure the <code>.env</code> file, and set up the systemd service.</p>
+<h6>Install python 3.8 inside the server</h6>
+<pre class="code-block"><code class="lang-bash"># build tools + dep
+sudo yum groupinstall -y "Development Tools" 
+sudo yum install -y gcc openssl-devel bzip2-devel libffi-devel zlib-devel wget
+
+# download + build python 3.8
+cd /usr/src
+sudo wget https://www.python.org/ftp/python/3.8.18/Python-3.8.18.tgz
+sudo tar xzf Python-3.8.18.tgz
+
+cd Python-3.8.18
+sudo ./configure --enable-optimizations
+sudo make altinstall</code></pre>
+<h6>Install the required packages and dependencies</h6>
+<p class="img-wrap"><img src="attachments/emergency-flow-automation/architecture/image 1.png" alt="image.png" loading="lazy" /></p>
+<pre class="code-block"><code class="lang-bash">cd /root/lark-ops-ai
+/usr/local/bin/python3.8 -m pip install --upgrade pip
+/usr/local/bin/python3.8 -m pip install -r p0_logic/requirements.txt
+/usr/local/bin/python3.8 -c "import Crypto, fastapi, uvicorn, lark_oapi; print('all good')"
+systemctl restart lark-ops-ai</code></pre>
+<h6>Config (.env) </h6>
+<p>There is a file generated by Claude that is named <code>env.example</code>. Create a copy of it and name it <code>.env</code>, which will be used for our project.</p>
+<p>The <code>.env</code> file is where you store your important credentials, such as your Lark custom app's <strong>App ID</strong>, <strong>App Secret</strong>, and other sensitive configuration values.</p>
+<p>Type this command</p>
+<pre class="code-block"><code class="lang-bash">cp env.example .env
+vi .env                     # store your secrets: app id/secret, encrypt key, and etc</code></pre>
+<p>Example like this</p>
+<p class="img-wrap"><img src="attachments/emergency-flow-automation/architecture/e5ded65e-1e62-4182-864f-1e252b57a0ab.jpeg" alt="e5ded65e-1e62-4182-864f-1e252b57a0ab.jpeg" loading="lazy" /></p>
+<p>once you're done entering the required details, you can save your changes and exit the Vim editor by typing <code>:wq!</code>.</p>
+<h6>Test Uvicorn </h6>
+<p>Uvicorn is the ASGI web server that runs and serves your API. It is responsible for starting your application and handling incoming HTTP requests.</p>
+<p>Since we've already installed all the required packages, including Uvicorn, we should test it first to make sure the application starts successfully before configuring it to run as a systemd service.</p>
+<pre class="code-block"><code class="lang-bash">/usr/local/bin/python3.8 -m uvicorn main:app --host 127.0.0.1 --port 8000
+
+#find the indication "Application startup complete" 
+#then ctrl + c to exit</code></pre>
+<h6>Systemd service</h6>
+<p>Once Uvicorn is running successfully, we can proceed to create a <strong>systemd</strong> service. This allows our application to run 24/7 in the background, automatically start when the server boots, and restart automatically if it crashes</p>
+<pre class="code-block"><code class="lang-bash">sudo vi /etc/systemd/system/lark-ops-ai.service</code></pre>
+<p>Put this inside your service</p>
+<pre class="code-block"><code class="lang-bash">**# /etc/systemd/system/lark-ops-ai.service**
+[Unit]
+Description=Lark Ops AI (FastAPI + uvicorn)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=root
+Group=root
+WorkingDirectory=/root/lark-ops-ai
+EnvironmentFile=/root/lark-ops-ai/.env
+Environment=PYTHONUNBUFFERED=1
+StandardOutput=journal
+StandardError=journal
+
+ExecStart=/usr/local/bin/python3.8 -m uvicorn main:app --host 127.0.0.1 --port 8000 --log-level info --access-log --wor&gt;
+
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target</code></pre>
+<p>Exit to vim editor :wq!</p>
+<pre class="code-block"><code class="lang-bash">sudo systemctl daemon-reload
+sudo systemctl enable lark-ops-ai
+sudo systemctl start lark-ops-ai</code></pre>
+<p>######</p>
+<p><strong>Lark OAPI </strong></p>
+<p>This is only for checking , just to make sure this was already setup, because it is for our api to send data / events calls in lark or lark requests</p>
+<p class="img-wrap"><img src="attachments/emergency-flow-automation/architecture/image 13.png" alt="image.png" loading="lazy" /></p>
+<h5>Configuration Lark Request URL Webhook / Security layer</h5>
+<h6>Domain configuration</h6>
+<p>Configure the domain for our lark webhook</p>
+<p>Locate your domain \> 1. click Advanced DNS \> 2. click ADD NEW RECORD</p>
+<p class="img-wrap"><img src="attachments/emergency-flow-automation/architecture/2d76968e-3c56-47fe-aaef-819847e1d8b1.jpeg" alt="2d76968e-3c56-47fe-aaef-819847e1d8b1.jpeg" loading="lazy" /></p>
+<p>When adding a record you can just simply put this</p>
+<p class="img-wrap"><img src="attachments/emergency-flow-automation/architecture/image 4.png" alt="image.png" loading="lazy" /></p>
+<p class="img-wrap"><img src="attachments/emergency-flow-automation/architecture/image 21.png" alt="image.png" loading="lazy" /></p>
+<p><strong>Type</strong> - A Record</p>
+<p><strong>Host</strong> - @</p>
+<p><strong>Value</strong> - \<your-ECSpublicipaddress\> #ECSserver</p>
+<p><strong>TTL</strong> - Automatic</p>
+<p>So your domain now is http://mybot.ink</p>
+<p>But in putting that in request url as our lark webhook - https://mybot.ink/lark/webhook</p>
+<p>Go back to server and we will proceed to configure this part , SSH, to your server</p>
+<pre class="code-block"><code class="lang-bash">ssh -i ~/path/to/your-key.pem root@&lt;server-ip&gt;</code></pre>
+<h6>SSL and Nginx configuration</h6>
+<p>We configure the domain with SSL because Lark only accepts <strong>HTTPS (port 443)</strong>, not HTTP (port 80). So we install an SSL certificate and later we set up Nginx as a reverse proxy.</p>
+<p>Run these commands</p>
+<pre class="code-block"><code class="lang-bash"># DNS must already point to THIS server's public IP:
+#   mybot.ink       A   &lt;your-server-ip&gt;
+#   www.mybot.ink   A   &lt;your-server-ip&gt;
+# verify (both must return the same IP):
+curl -s ifconfig.me                 # your server's public IP
+dig +short mybot.ink                # must return that same IP
+
+# open port 80 (Let's Encrypt validates over HTTP):
+sudo firewall-cmd --add-service=http --add-service=https --permanent &amp;&amp; sudo firewall-cmd --reload
+
+# install nginx + certbot:
+sudo yum install -y nginx epel-release
+sudo yum install -y certbot python3-certbot-nginx
+sudo mkdir -p /var/www/certbot</code></pre>
+<p>Create the config with <strong>only the port-80 block</strong> so certbot's challenge can be served (the cert doesn't exist yet, so no 443 block yet).</p>
+<pre class="code-block"><code class="lang-bash">sudo yum install -y nginx
+
+sudo vi /etc/nginx/conf.d/mybot.ink.conf</code></pre>
+<p>Put only this for now</p>
+<pre class="code-block"><code class="lang-bash">server {
+    listen 80;
+    server_name mybot.ink www.mybot.ink;
+    location ^~ /.well-known/acme-challenge/ {
+        default_type "text/plain";
+        root /var/www/certbot;
+        allow all;
+    }
+    location / { return 301 https://$host$request_uri; }
+}
+</code></pre>
+<pre class="code-block"><code class="lang-bash">sudo nginx -t &amp;&amp; sudo systemctl reload nginx</code></pre>
+<p>Now that Nginx is serving the challenge path, run certbot:</p>
+<pre class="code-block"><code class="lang-json">sudo certbot certonly --webroot \
+  -w /var/www/certbot \
+  -d mybot.ink -d www.mybot.ink \
+  --email you@example.com --agree-tos --no-eff-email</code></pre>
+<p>On success it writes:</p>
+<pre class="code-block"><code class="lang-plaintext">/etc/letsencrypt/live/mybot.ink/fullchain.pem
+/etc/letsencrypt/live/mybot.ink/privkey.pem</code></pre>
+<pre class="code-block"><code class="lang-bash">server {
+    listen 443 ssl http2;
+    server_name mybot.ink www.mybot.ink;
+    ssl_certificate     /etc/letsencrypt/live/mybot.ink/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/mybot.ink/privkey.pem;
+    ssl_protocols       TLSv1.2 TLSv1.3;
+    location /lark/webhook {
+        proxy_pass http://127.0.0.1:8000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 60s;
+        client_max_body_size 20m;
+    }
+    location = /lark/oauth/callback {
+        proxy_pass http://127.0.0.1:8000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+    location / { return 404; }
+}</code></pre>
+<pre class="code-block"><code class="lang-bash">sudo nginx -t &amp;&amp; sudo systemctl reload nginx    # must say "syntax is ok / test is successful"</code></pre>
+<pre class="code-block"><code class="lang-bash">sudo systemctl enable --now certbot-renew.timer   # runs "certbot renew" ~2x/day
+sudo certbot renew --dry-run                       # simulate — must say "success"</code></pre>
+<pre class="code-block"><code class="lang-python">def decrypt_lark_event(encrypted_b64, encrypt_key):
+    key = hashlib.sha256(encrypt_key.encode("utf-8")).digest()
+    raw = base64.b64decode(encrypted_b64)
+    cipher = AES.new(key, AES.MODE_CBC, iv=raw[:16])
+    pt = cipher.decrypt(raw[16:])
+    return json.loads(pt[:-pt[-1]].decode("utf-8"))</code></pre>
+<pre class="code-block"><code class="lang-bash">{
+  "scopes": {
+    "tenant": [
+      "bitable:app",
+      "bitable:app:readonly",
+      "contact:contact.base:readonly",
+      "contact:user.base:readonly",
+      "contact:user.employee_id:readonly",
+      "docs:document:copy",
+      "docs:permission.member:create",
+      "docs:permission.member:update",
+      "docx:document",
+      "docx:document:create",
+      "docx:document:readonly",
+      "docx:document:write_only",
+      "drive:drive",
+      "drive:drive.metadata:readonly",
+      "drive:drive.search:readonly",
+      "drive:file",
+      "drive:file:readonly",
+      "event:ip_list",
+      "im:chat.members:read",
+      "im:chat:readonly",
+      "im:message",
+      "im:message.group_at_msg:readonly",
+      "im:message.group_msg",
+      "im:message.group_msg:readonly",
+      "im:message.p2p_msg:readonly",
+      "im:message.urgent",
+      "im:message.urgent:phone",
+      "im:message.urgent:sms",
+      "im:message:send_as_bot",
+      "im:resource",
+      "sheets:spreadsheet",
+      "sheets:spreadsheet:readonly",
+      "vc:export",
+      "vc:meeting",
+      "vc:meeting.meetingevent:read",
+      "vc:meeting:readonly",
+      "vc:record:readonly",
+      "vc:reserve",
+      "vc:reserve:readonly",
+      "wiki:wiki",
+      "wiki:wiki:readonly"
+    ],
+    "user": [
+      "docs:permission.member:create",
+      "docs:permission.member:update",
+      "docx:document:create",
+      "im:message",
+      "offline_access",
+      "vc:meeting",
+      "vc:meeting:readonly",
+      "vc:record",
+      "vc:reserve"
+    ]
+  }
+}</code></pre>
+<pre class="code-block"><code class="lang-bash">ssh -i ~/path/to/your-key.pem root@&lt;server-ip&gt;</code></pre>
+<pre class="code-block"><code class="lang-bash">curl -s -X POST 'https://open-sg.larksuite.com/open-apis/auth/v3/tenant_access_token/internal'   -H 'Content-Type: application/json'   -d '{"app_id":"your_lark_appid","app_secret":"your_lark_appsecret"}'</code></pre>
+<pre class="code-block"><code class="lang-bash">curl -s "https://open-sg.larksuite.com/open-apis/event/v1/outbound_ip?page_size=50"   -H "Authorization: Bearer the_tenant_accesstoken_we_generate"</code></pre>
+<pre class="code-block"><code class="lang-bash">{"ip_list":["3.225.193.57","34.196.227.34","123.58.10.238","123.58.10.239","220.243.131.172","220.243.131.173","101.126.59.7","101.126.59.8","101.126.59.9","52.77.167.223","54.251.9.210"]}</code></pre>
+<pre class="code-block"><code class="lang-bash">systemctl restart yoursystemd.service</code></pre>
+<pre class="code-block"><code class="lang-bash">journalctl -u lark-ops-ai --no-pager | grep -i "claude_auth\|anthropic" | tail</code></pre>
+<p class="img-wrap"><img src="attachments/emergency-flow-automation/architecture/image 5.png" alt="image.png" loading="lazy" /></p>
+<p>Before proceeding with this setup, make sure you've already instructed Claude to implement this configuration.</p>
+<p>You can rely on this documentation for my actual setup related to this Claude LLM using auth login instead of anthropic api key</p>
+<p><a href="https://casinoplus.sg.larksuite.com/docx/LaXCd6MiWoQVrBxMtN0lI5nggSb" target="_blank" rel="noopener">CLAUDE LOGIN AUTH SETUP</a></p>
+<h2>Actual Flow After Completing the Setup</h2>
+<p class="img-wrap"><img src="attachments/emergency-flow-automation/architecture/image 20.png" alt="image.png" loading="lazy" /></p>
+<p>You can also watch this video for a simpler and more straightforward guide to setting up a Lark bot with AI.</p>
+<p>[https://www.youtube.com/watch?v=srSnUC8sioY&t=154s]()</p>
+</div>
+<script src="doc.js"></script>
+</body>
+</html>

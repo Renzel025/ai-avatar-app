@@ -1,0 +1,106 @@
+- generic [active] [ref=e1]:
+  - navigation [ref=e2]:
+    - generic [ref=e3]: Welcome to my profile
+    - generic [ref=e5]:
+      - link "Home" [ref=e6] [cursor=pointer]:
+        - /url: "#hero"
+      - link "About" [ref=e7] [cursor=pointer]:
+        - /url: "#about"
+      - link "Projects" [ref=e8] [cursor=pointer]:
+        - /url: "#projects"
+  - banner [ref=e9]:
+    - generic [ref=e10]:
+      - generic [ref=e12]:
+        - generic [ref=e13] [cursor=pointer]
+        - generic [ref=e26]: Ask me an
+      - generic [ref=e27]:
+        - paragraph [ref=e28]: Hello I'm
+        - heading "Renzel Hernandez" [level=1] [ref=e29]
+        - paragraph [ref=e30]: Senior Operation Support Engineer · AWS/ALIBABA Cloud , Claude , Automations & Infrastructure
+        - img "Renzel Hernandez" [ref=e31]
+        - paragraph [ref=e32]: With hands on experience across
+        - generic [ref=e33]:
+          - generic [ref=e34]:
+            - generic [ref=e35]: SNSOFT Inc
+            - text: Alibaba/AWS cloud, Claude, Making Automations (including lark and testing automations), Linux server administration, Bash scripting, SSL/DNS management, NGINX, monitoring and configuring (Grafana, Signoz, Cloudflare), CI/CD deployments via Jenkins like VPN wireguard and V2ray in different regions, Github, LLM, RAG, N8N, Docker, Terraform.
+          - generic [ref=e36]:
+            - generic [ref=e37]: TDH
+            - text: AWS cloud, Gitlab CI/CD, Bash scripting, Elastic Search Kibanna, Kubernetes.
+    - link "See my full background" [ref=e38] [cursor=pointer]:
+      - /url: "#about"
+  - generic [ref=e41]:
+    - generic [ref=e42]: (0929) 669 4545
+    - generic [ref=e46]: hernandezrenzel07@gmail.com
+    - generic [ref=e51]: Pasig City, Philippines
+  - generic [ref=e56]:
+    - generic [ref=e57]:
+      - paragraph [ref=e58]: Background
+      - heading "About Me" [level=2] [ref=e59]
+      - paragraph [ref=e60]: Hi, I’m Renzel Hernandez, currently 31 years old and residing in Pasig City. Below, you will find my educational background, work experience from the past few years, and the skills and knowledge I have gained from my previous and current companies.
+    - generic [ref=e61]:
+      - generic [ref=e62]:
+        - heading "Education" [level=3] [ref=e63]
+        - list [ref=e64]:
+          - listitem [ref=e65]: St. Chamuel Institute of Technology — Computer Science (2016–2018)
+          - listitem [ref=e66]: Manggahan High School (2007–2011)
+          - listitem [ref=e67]: San Lorenzo Ruiz Elementary School (2001–2007)
+      - generic [ref=e68]:
+        - heading "Experience" [level=3] [ref=e69]
+        - list [ref=e70]:
+          - listitem [ref=e71]:
+            - strong [ref=e72]: SNSoft Inc
+            - text: — Senior Operation Support Engineer
+            - generic [ref=e73]: Dec 2024 – Present
+          - listitem [ref=e74]:
+            - strong [ref=e75]: TDH International
+            - text: — Associate Infrastructure Support
+            - generic [ref=e76]: Apr 2022 – Sept 2024
+          - listitem [ref=e77]:
+            - strong [ref=e78]: Gorgeous Legend / GLBS
+            - text: — Data Analyst
+            - generic [ref=e79]: Aug 2021 – Apr 2022
+          - listitem [ref=e80]:
+            - strong [ref=e81]: DEXIN 999
+            - text: — Web Developer / SEO
+            - generic [ref=e82]: Feb 2021 – Jun 2021
+          - listitem [ref=e83]:
+            - strong [ref=e84]: BREN INC.
+            - text: — Payment Specialist
+            - generic [ref=e85]: Jun 2019 – Jun 2020
+          - listitem [ref=e86]:
+            - strong [ref=e87]: LRTA (Government)
+            - text: — Computer/Machine Technician
+            - generic [ref=e88]: Oct 2018 – May 2019
+      - generic [ref=e89]:
+        - heading "Skills" [level=3] [ref=e90]
+        - generic [ref=e91]:
+          - generic [ref=e92]: AWS Cloud
+          - generic [ref=e93]: Linux
+          - generic [ref=e94]: Virtual Servers
+          - generic [ref=e95]: Domains & SSL
+          - generic [ref=e96]: Bash Scripting
+          - generic [ref=e97]: APIs
+          - generic [ref=e98]: VPN
+          - generic [ref=e99]: Cloudflare
+          - generic [ref=e100]: Grafana
+          - generic [ref=e101]: Signoz
+          - generic [ref=e102]: Git
+          - generic [ref=e103]: Pipelines Automation
+          - generic [ref=e104]: GitLab/GitHub
+          - generic [ref=e105]: Jenkins
+          - generic [ref=e106]: Kubernetes
+          - generic [ref=e107]: Terraform
+          - generic [ref=e108]: Kibana
+          - generic [ref=e109]: Frontend & Backend
+          - generic [ref=e110]: Technical Support
+    - paragraph [ref=e111]: Want more detail? Scroll back up and ask my AI avatar directly.
+  - generic [ref=e112]:
+    - generic [ref=e113]:
+      - paragraph [ref=e114]: Selected work
+      - heading "Projects" [level=2] [ref=e115]
+      - paragraph [ref=e116]: Loaded from the same content the AI avatar retrieves from when you ask it a question — ask about any of these up in the chat box to see retrieval in action.
+    - paragraph [ref=e118]: Loading projects…
+  - contentinfo [ref=e119]:
+    - generic [ref=e120]: © 2026 Renzel Hernandez — Senior Operation Support Engineer
+    - link "LinkedIn ↗" [ref=e121] [cursor=pointer]:
+      - /url: https://www.linkedin.com/in/renzel-hernandez-7a5567201

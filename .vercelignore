@@ -1,0 +1,22 @@
+node_modules
+server/node_modules
+.env
+raw-media
+
+# Internal P1/P0 runbook material — lives in the CasinoPlus Lark wiki, which is
+# where the project cards now link. These local copies stay for reference but
+# must not be published to the public portfolio site: they carry named
+# escalation contacts, duty-routing commands, and internal system design.
+public/attachments
+public/architecture.html
+public/bot-features.html
+public/deployment-guide.html
+public/doc.css
+public/doc.js
+
+# Original unscrubbed exports from the Lark wiki. Kept locally as the source to
+# re-derive from; these still contain live credentials and spreadsheet tokens,
+# so they must never reach server/data/ (indexed by the RAG and readable via
+# chat) or the deployed bundle.
+raw-docs
+

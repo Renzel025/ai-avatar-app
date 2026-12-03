@@ -1,0 +1,139 @@
+const path = require("path");
+const express = require("express");
+const Groq = require("groq-sdk");
+const { retrieveRelevantProjects, listProjects, buildIndex, RELEVANCE_THRESHOLD } = require("./rag");
+
+const app = express();
+const client = new Groq(); // reads GROQ_API_KEY from the environment
+const MODEL = process.env.GROQ_MODEL || "llama-3.3-70b-versatile";
+
+app.use(express.json({ limit: "200kb" }));
+app.use(express.static(path.join(__dirname, "..", "public")));
+
+const MAX_MESSAGE_LENGTH = 2000;
+const MAX_PROFILE_LENGTH = 8000;
+const MAX_HISTORY_TURNS = 8;
+
+app.post("/api/chat", async (req, res) => {
+  const { profile, message, history } = req.body || {};
+
+  if (typeof message !== "string" || !message.trim()) {
+    return res.status(400).json({ error: "message is required" });
+  }
+  if (message.length > MAX_MESSAGE_LENGTH) {
+    return res.status(400).json({ error: "message is too long" });
+  }
+  const profileText = typeof profile === "string" ? profile.slice(0, MAX_PROFILE_LENGTH) : "";
+
+  const cleanHistory = Array.isArray(history)
+    ? history
+        .filter((turn) => turn && (turn.role === "user" || turn.role === "assistant") && typeof turn.content === "string")
+        .slice(-MAX_HISTORY_TURNS)
+        .map((turn) => ({ role: turn.role, content: turn.content.slice(0, MAX_MESSAGE_LENGTH) }))
+    : [];
+
+  // A follow-up like "what is this project?" or "how was it deployed?" carries
+  // no topic of its own — the subject sits in the previous turn. Embedding the
+  // bare message matches nothing, retrieval returns empty, and the model then
+  // truthfully reports it has no facts on hand. Prepend the recent user turns
+  // so the pronoun inherits whatever was being discussed.
+  const retrievalQuery = [
+    ...cleanHistory.filter((turn) => turn.role === "user").slice(-2).map((turn) => turn.content),
+    message,
+  ].join(" ");
+
+  let relevantProjects = [];
+  try {
+    relevantProjects = await retrieveRelevantProjects(retrievalQuery);
+  } catch (err) {
+    console.error("RAG retrieval error:", err);
+  }
+  // Logged per request so a bad answer can be traced without redeploying: the
+  // question as asked, the query actually embedded (they differ once history is
+  // folded in), and every chunk's cosine score. A score near the 0.25 floor, or
+  // an empty result, explains a vague answer far better than the reply text does.
+  console.log("[RAG] asked    : %j", message);
+  if (retrievalQuery !== message) {
+    console.log("[RAG] embedded : %j", retrievalQuery);
+  }
+  if (relevantProjects.length) {
+    console.log("[RAG] matched  : %d chunk(s), scores %s → %s",
+      relevantProjects.length,
+      relevantProjects[0].score.toFixed(3),
+      relevantProjects[relevantProjects.length - 1].score.toFixed(3)
+    );
+    relevantProjects.forEach((p, i) => {
+      console.log("[RAG]   %d. %s  %s", i + 1, p.score.toFixed(3), p.title);
+    });
+  } else {
+    console.log("[RAG] matched  : NOTHING — every chunk scored below the %s threshold, so the model gets no project context", RELEVANCE_THRESHOLD);
+  }
+
+  const systemPrompt = [
+    "You are a talking avatar assistant embedded in a personal profile website.",
+    "Answer using ONLY the material given below — do not invent details that aren't there.",
+    "Everything below describes this same person and their own work: the profile and the",
+    "retrieved project material are equally authoritative, so treat a fact found in the",
+    "project material as a fact about the person. Never tell the user that something is",
+    "missing from the profile when the project material below covers it.",
+    "If neither section covers the answer, say you don't have that information.",
+    "Keep replies short and conversational — 1-3 sentences — since they are read aloud by text-to-speech.",
+    "Do not include internal or system XML tags in your response.",
+    "",
+    "Facts about the person:",
+    profileText || "(no profile information has been provided yet)",
+    ...(relevantProjects.length
+      ? [
+          "",
+          "Relevant project(s) retrieved for this question:",
+          ...relevantProjects.map((p) => `- ${p.title}: ${p.text}`),
+        ]
+      : []),
+  ].join("\n");
+
+  try {
+    const completion = await client.chat.completions.create({
+      model: MODEL,
+      max_tokens: 300,
+      messages: [
+        { role: "system", content: systemPrompt },
+        ...cleanHistory,
+        { role: "user", content: message },
+      ],
+    });
+
+    const reply = completion.choices?.[0]?.message?.content || "";
+    return res.json({ reply });
+  } catch (err) {
+    console.error("Groq API error:", err);
+    return res.status(502).json({ error: "Failed to reach the AI model" });
+  }
+});
+
+app.get("/api/projects", async (req, res) => {
+  try {
+    const projects = await listProjects();
+    res.json({ projects });
+  } catch (err) {
+    console.error("Failed to list projects:", err);
+    res.status(500).json({ error: "Failed to load projects" });
+  }
+});
+
+// Warm the embedding index in the background so the first chat/projects
+// request isn't stuck waiting on the model download + first embed pass.
+buildIndex()
+  .then(() => console.log("[RAG] index ready"))
+  .catch((err) => console.error("[RAG] failed to build index:", err));
+
+// Only bind to a port when run directly (`node server.js`) — a serverless
+// platform (e.g. Vercel) imports `app` itself and invokes it per-request,
+// it does not want us calling .listen().
+if (require.main === module) {
+  const PORT = process.env.PORT || 3000;
+  app.listen(PORT, () => {
+    console.log(`AI avatar server running on http://localhost:${PORT}`);
+  });
+}
+
+module.exports = app;

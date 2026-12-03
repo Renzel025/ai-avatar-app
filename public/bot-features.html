@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Emergency Flow Automation — Bot Features</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="doc.css" />
+</head>
+<body>
+<header class="doc-bar">
+  <div class="doc-bar-inner">
+    <a class="back" href="index.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6" /></svg>
+      Back to profile
+    </a>
+  </div>
+  <div class="doc-progress"></div>
+</header>
+<div class="wrap">
+  <h1>P1/P0 automation bot</h1>
+<h1>Architecture</h1>
+<blockquote><em>Regarding the architecture of this automation, you can refer to this documentation </em><br/><a href="https://casinoplus.sg.larksuite.com/wiki/WzB9wQGljigiHEklAjOlrKYMgJg" target="_blank" rel="noopener">P1/P0 automation bot architecture</a></blockquote>
+<h1>Project background</h1>
+<blockquote><em>This project automates the P1/P0 incident response workflow using the P1/P0 Automation Bot, helping the OSE team to respond more quickly whenever a P1 or P0 incident is reported. This documentation also includes a video demonstration to help us fully understand how this automation works. </em></blockquote>
+<h1>AUTOMATED TASKS</h1>
+<p>1. <a href="https://casinoplus.sg.larksuite.com/wiki/QdJqwAf8Uiz4q6kQxeylJKBmg1b#share-VmmRdmkGYoEy6LxTXBJlX4Tdg4e" target="_blank" rel="noopener"><strong><em>Generate meeting link </strong></em></a></p>
+<p>    1. <a href="https://casinoplus.sg.larksuite.com/wiki/QdJqwAf8Uiz4q6kQxeylJKBmg1b#share-UbFvdrzrEofEALxqIO3l1RpCgSh" target="_blank" rel="noopener"><strong><em>P1/P0 declaration</strong></em></a></p>
+<p>        1. <a href="https://casinoplus.sg.larksuite.com/wiki/QdJqwAf8Uiz4q6kQxeylJKBmg1b#share-PMRKdqbJYo3DEnxVjmVlzjKMgdr" target="_blank" rel="noopener"><strong><em>P1 declaration</strong></em></a></p>
+<p>        2. <a href="https://casinoplus.sg.larksuite.com/wiki/QdJqwAf8Uiz4q6kQxeylJKBmg1b#share-WUAqdhhygoPPkwxxnHHlzI3Rgyh" target="_blank" rel="noopener"><strong><em>P0 declaration</strong></em></a></p>
+<p>    2. <strong><em>Create another meeting if more than one P0 is declared in the same group chat (ongoing not yet in production)</strong></em></p>
+<p>2. <a href="https://casinoplus.sg.larksuite.com/wiki/QdJqwAf8Uiz4q6kQxeylJKBmg1b#share-KBGCdRoBUoPg72x2cnAlk6FigHh" target="_blank" rel="noopener"><strong><em>Creating overview </strong></em></a></p>
+<p>    1. <a href="https://casinoplus.sg.larksuite.com/wiki/QdJqwAf8Uiz4q6kQxeylJKBmg1b#share-WtF7dilU0oJYqDx2tB3lHJ89gpi" target="_blank" rel="noopener"><strong><em>Build overview</strong></em></a></p>
+<p>    2. <a href="https://casinoplus.sg.larksuite.com/wiki/QdJqwAf8Uiz4q6kQxeylJKBmg1b#share-IXnRdjgkaoWnDYxhNZLl67kxgSr" target="_blank" rel="noopener"><strong><em>Clear draft</strong></em></a></p>
+<p>    3. <a href="https://casinoplus.sg.larksuite.com/wiki/QdJqwAf8Uiz4q6kQxeylJKBmg1b#share-XTBldS7W9oHeFyxWIUnl8g29gEe" target="_blank" rel="noopener"><strong><em>Participants</strong></em></a></p>
+<p>    4. <a href="https://casinoplus.sg.larksuite.com/wiki/QdJqwAf8Uiz4q6kQxeylJKBmg1b#share-ADdKdDgPsoBIc2xfboMl3jcegTd" target="_blank" rel="noopener"><strong><em>Help</strong></em></a></p>
+<p>3. <a href="https://casinoplus.sg.larksuite.com/wiki/QdJqwAf8Uiz4q6kQxeylJKBmg1b#share-TAmhdJ8Aoo8BthxSzYblEhg3gOe" target="_blank" rel="noopener"><strong><em>Sending deployment status within 48 hrs</strong></em></a><strong><em> </strong></em></p>
+<p>4. <a href="https://casinoplus.sg.larksuite.com/wiki/QdJqwAf8Uiz4q6kQxeylJKBmg1b#share-PD3PdxLnRoE456xcDcGlHZBQgNf" target="_blank" rel="noopener"><strong><em>Sending core metrics graph screenshot</strong></em></a></p>
+<p>    1. <a href="https://casinoplus.sg.larksuite.com/wiki/QdJqwAf8Uiz4q6kQxeylJKBmg1b#share-LyvWdu0TaolGFmxefuFlcP7QgEU" target="_blank" rel="noopener"><strong><em>Provides screenshot depends on timeframe</strong></em></a></p>
+<p>    2. <a href="https://casinoplus.sg.larksuite.com/wiki/QdJqwAf8Uiz4q6kQxeylJKBmg1b#share-FJcIdDq0IoPtSrxv4EKlYJSZgfd" target="_blank" rel="noopener"><strong><em>Screenshot interval</strong></em></a></p>
+<p>5. <a href="https://casinoplus.sg.larksuite.com/wiki/QdJqwAf8Uiz4q6kQxeylJKBmg1b#share-V4NbdvYNZo7FoixE9L2l2ZjzgQd" target="_blank" rel="noopener"><strong><em>Automate inviting and calling lark users on P1/P0 meetings</strong></em></a></p>
+<h1>BOT FEATURES</h1>
+<p>1. <a href="https://casinoplus.sg.larksuite.com/wiki/QdJqwAf8Uiz4q6kQxeylJKBmg1b#share-YuPrdqdXuo36IlxvRuEllUUygHf" target="_blank" rel="noopener"><strong><em>Detect P1/P0 keyword </strong></em></a></p>
+<p>    1. <a href="https://casinoplus.sg.larksuite.com/wiki/QdJqwAf8Uiz4q6kQxeylJKBmg1b#share-NWSZdvBUloxMKZxnomPltNpegsb" target="_blank" rel="noopener"><strong><em>Detect p1 keyword</strong></em></a></p>
+<p>    2. <a href="https://casinoplus.sg.larksuite.com/wiki/QdJqwAf8Uiz4q6kQxeylJKBmg1b#share-GTIqdB9CiolLCxxDZRhlrMY4gJX" target="_blank" rel="noopener"><strong><em>Detect p0 keyword</strong></em></a></p>
+<p>2. <a href="https://casinoplus.sg.larksuite.com/wiki/QdJqwAf8Uiz4q6kQxeylJKBmg1b#share-YEatdJvebo2M6axKTYQlJQ8hg1d" target="_blank" rel="noopener"><strong><em>Reminder for duty</strong></em></a></p>
+<p>3. <a href="https://casinoplus.sg.larksuite.com/wiki/QdJqwAf8Uiz4q6kQxeylJKBmg1b#share-HBsudxROuoPoMexpOGyl85ydgrc" target="_blank" rel="noopener"><strong><em>Overview preview</strong></em></a></p>
+<p>    1. <a href="https://casinoplus.sg.larksuite.com/wiki/QdJqwAf8Uiz4q6kQxeylJKBmg1b#share-R0YZdf9SjodSsCx5JGVlfruiggt" target="_blank" rel="noopener"><strong><em>Functions</strong></em></a></p>
+<p>        1. <a href="https://casinoplus.sg.larksuite.com/wiki/QdJqwAf8Uiz4q6kQxeylJKBmg1b#share-YF0udTJZboyuYFxZBMPlq7pqgsg" target="_blank" rel="noopener"><strong><em>Send to group</strong></em></a></p>
+<p>            1. <a href="https://casinoplus.sg.larksuite.com/wiki/QdJqwAf8Uiz4q6kQxeylJKBmg1b#share-CGV3dCtLtonEkZx1rkUl52Ijgqe" target="_blank" rel="noopener"><strong><em>Incomplete details</strong></em></a></p>
+<p>        2. <a href="https://casinoplus.sg.larksuite.com/wiki/QdJqwAf8Uiz4q6kQxeylJKBmg1b#share-GjqRdyCdlol80exfeMfluZK5gMb" target="_blank" rel="noopener"><strong><em>Generate</strong></em></a></p>
+<p>        3. <a href="https://casinoplus.sg.larksuite.com/wiki/QdJqwAf8Uiz4q6kQxeylJKBmg1b#share-Tarjd31iKohZNOxU4XUlZn38g0b" target="_blank" rel="noopener"><strong><em>Edit</strong></em></a></p>
+<p>            1. <a href="https://casinoplus.sg.larksuite.com/wiki/QdJqwAf8Uiz4q6kQxeylJKBmg1b#share-EPZddWepZoHODIxYEAJlaOs0gDh" target="_blank" rel="noopener"><strong><em>Edit sent overview</strong></em></a></p>
+<p>        4. <a href="https://casinoplus.sg.larksuite.com/wiki/QdJqwAf8Uiz4q6kQxeylJKBmg1b#share-KbHvdWj6VoBRc3xv6A2liwSGglf" target="_blank" rel="noopener"><strong><em>Cancel</strong></em></a></p>
+<p>4. <a href="https://casinoplus.sg.larksuite.com/wiki/QdJqwAf8Uiz4q6kQxeylJKBmg1b#share-YnFCdL3FGojdcrxdPOvldSH6gIg" target="_blank" rel="noopener"><strong><em>Recalling overview</strong></em></a></p>
+<p>5. <a href="https://casinoplus.sg.larksuite.com/wiki/QdJqwAf8Uiz4q6kQxeylJKBmg1b#share-ItIedTnKuoUExExNXPtln8P8ghQ" target="_blank" rel="noopener"><strong><em>Create Manual Overview</strong></em></a></p>
+<p>6. <strong><em>Detecting a concern from a group if it might be a major issue (ongoing not yet in production)</strong></em></p>
+<h1>TESTING GROUP</h1>
+<p>1. <a href="https://casinoplus.sg.larksuite.com/wiki/QdJqwAf8Uiz4q6kQxeylJKBmg1b#share-O05adPiF1orbrlxLGoTloRt2g0e" target="_blank" rel="noopener"><strong>P1/P0 bot test group</strong></a></p>
+<h1>MONITORING GROUP</h1>
+<p>1. <a href="https://casinoplus.sg.larksuite.com/wiki/QdJqwAf8Uiz4q6kQxeylJKBmg1b#share-LjYydQ2vooL2h2x763PlshihgNe" target="_blank" rel="noopener"><strong>P1/P0 bot logs monitoring group</strong></a></p>
+<h1>P1/P0 incident</h1>
+<blockquote><em>Here are the actual steps when p1/p0 is being declared </em></blockquote>
+<h2>Generate meeting link</h2>
+<h3>1.1 P1/P0 declaration</h3>
+<h4>P1 declaration </h4>
+<p>When the bot detects a P1 declaration on  CP-Emergency feedback紧急问题反馈群 or Game urgent-游戏紧急群,It will not automatically create a meeting. Unlike on P0, if its being detected  it will first drop message duty account asking them to confirm whether they need to create a meeting or if no meeting is required.</p>
+<ul>
+<li>Mentioned p1 in the group and asked for confirmation if proceed to create a meeting or not</li>
+</ul>
+<p class="img-wrap"><img src="attachments/emergency-flow-automation/features/Screenshot 2026-07-17 at 1.20.32 PM.png" alt="Screenshot 2026-07-17 at 1.20.32 PM.png" loading="lazy" /></p>
+<p class="img-wrap"><img src="attachments/emergency-flow-automation/features/image 21.png" alt="image.png" loading="lazy" /></p>
+<p class="video-wrap"><video controls preload="metadata" src="attachments/emergency-flow-automation/features/Lark20260717-131951.mp4"></video></p>
+<h4>P0 declaration</h4>
+<p class="img-wrap"><img src="attachments/emergency-flow-automation/features/image 15.png" alt="image.png" loading="lazy" /></p>
+<p>When the bot detects a P0 declaration in the <strong>CP-Emergency Feedback (紧急问题反馈群)</strong> or <strong>Game Urgent (游戏紧急群)</strong> group, several conditions are checked to prevent unexpected meeting creation. If the P0 is declared by OM duty, the bot automatically creates a meeting. However, if any other user declares or simply mentions "P0" in the group chat, the bot will send a direct message to OM duty first to ask whether a meeting should be created.</p>
+<p><strong>OM duty as declarer</strong></p>
+<p>This example demonstrates the scenario where the OM duty is the declarer. For this example, assume that my account is assigned as the OM duty.</p>
+<ul>
+<li><em>If the fixed person for the auto-create meeting mentioned declaring p0, it will generate a meeting link and post the meeting link in the group where p0 is being declared</em></li>
+</ul>
+<p class="img-wrap"><img src="attachments/emergency-flow-automation/features/image 9.png" alt="image.png" loading="lazy" /></p>
+<ul>
+<li><em>Join the meeting once it has been created. Also, the meeting will automatically start recording.</em></li>
+</ul>
+<p class="img-wrap"><img src="attachments/emergency-flow-automation/features/image 17.png" alt="image.png" loading="lazy" /></p>
+<ul>
+<li><em>Here you can refer to this video</em></li>
+</ul>
+<p class="video-wrap"><video controls preload="metadata" src="attachments/emergency-flow-automation/features/Lark20260713-134313.mp4"></video></p>
+<p><strong>Other lark user</strong></p>
+<p>Whenever another Lark user declares or mentions a P0, the bot will first ask the OM duty for confirmation before creating a meeting. The request can also be ignored if no meeting is needed.</p>
+<ul>
+<li><em>A P0 is declared by a user other than the OM duty.</em></li>
+</ul>
+<p class="img-wrap"><img src="attachments/emergency-flow-automation/features/image 25.png" alt="image.png" loading="lazy" /></p>
+<ul>
+<li><em>The bot will ask the OM duty account for confirmation before creating a meeting whenever a P0 keyword is detected. The OM duty can either approve the meeting creation or ignore the request.</em></li>
+</ul>
+<p class="img-wrap"><img src="attachments/emergency-flow-automation/features/image 4.png" alt="image.png" loading="lazy" /></p>
+<ul>
+<li><em>Here you can refer to this video</em></li>
+</ul>
+<p class="video-wrap"><video controls preload="metadata" src="attachments/emergency-flow-automation/features/Lark20260804-121409.mp4"></video></p>
+<p>In my current setup, the bot can detect a declaration in two ways:</p>
+<p>1. <strong><em>Regex</strong></em> — a hardcoded section in the code where I stored a list of declaration phrases, such as "We will declare this as P0," "This is P0","We tagged this issue as P0 and etc</p>
+<p>2. <strong>*Claude</strong>** <em>— if the message doesn't match any regex pattern, it gets passed to my Claude LLM, which decides whether the phrase is an actual declaration, just a mention of P0, or a question asking if something is P0.</p>
+<p>However, this LLM isn't always accurate  . There are still inconsistencies happening with this AI, so I added the following bot feature:</p>
+<h3>1.2 Bot features - Detect P1/P0 keyword</h3>
+<h4>Detect P1 keyword</h4>
+<ul>
+<li>This is the actual setup for P1. If the bot detects a P1 keyword, it will first ask for confirmation. It does not automatically create a meeting unlike P0</li>
+</ul>
+<p>You can refer to the screenshot and video above on <a href="https://casinoplus.sg.larksuite.com/wiki/QdJqwAf8Uiz4q6kQxeylJKBmg1b#share-DGMKd5npQoEGmLxZIeVlc9k3gC6" target="_blank" rel="noopener"><strong></em>P1 declaration </strong><em></a></p>
+<h4>Detect P0 keyword</h4>
+<ul>
+<li>This feature is implemented to prevent the bot from ignoring important P0 declarations and to avoid unexpected P0 triggers in group chats.</li>
+</ul>
+<p>You can refer to this screenshot and video I will provide in this section</p>
+<p class="img-wrap"><img src="attachments/emergency-flow-automation/features/image 13.png" alt="image.png" loading="lazy" /></p>
+<p class="img-wrap"><img src="attachments/emergency-flow-automation/features/image 23.png" alt="image.png" loading="lazy" /></p>
+<p>Sample video detected p0 keyword proceed to create meeting and dismiss creation</p>
+<p class="video-wrap"><video controls preload="metadata" src="attachments/emergency-flow-automation/features/Lark20260711-201951.mp4"></video></p>
+<p class="video-wrap"><video controls preload="metadata" src="attachments/emergency-flow-automation/features/Lark20260711-201954.mp4"></video></p>
+<p>P0 keyword detected proceeds to create a meeting.           P0 keyword detected proceeds not to create meetings.</p>
+<p><strong>Note</strong>- but if you do not want to create a meeting, there is a button that will still be available if you decide to create the meeting later.</p>
+<p class="img-wrap"><img src="attachments/emergency-flow-automation/features/image 7.png" alt="image.png" loading="lazy" /></p>
+<h3>1.3 Bot features - Reminder for duty</h3>
+<p></em>This feature reminds the duty personnel when an active meeting has been ongoing for 5 or 10 minutes. Whether the issue is classified as minor or major, it provides guidance on what actions should be taken once those time thresholds are reached. It will notify duty and buzz the message<em></p>
+<p class="img-wrap"><img src="attachments/emergency-flow-automation/features/img_v3_0213j_d1e97e4f-238c-4c8a-b25a-635a2dde9bhu.jpg" alt="img_v3_0213j_d1e97e4f-238c-4c8a-b25a-635a2dde9bhu.jpg" loading="lazy" /></p>
+<p class="img-wrap"><img src="attachments/emergency-flow-automation/features/img_v3_0213j_7b8d4e36-8870-4187-8eb5-ad7d56ee6ahu.jpg" alt="img_v3_0213j_7b8d4e36-8870-4187-8eb5-ad7d56ee6ahu.jpg" loading="lazy" /></p>
+<h2>Creating overview</h2>
+<h3>2.1 **Constructing overview</h3>
+<p>When the meeting link has been generated and sent to the group, the bot will drop a message to our duty account (CP OM Duty) notifying us to generate an overview. When you see this prompt from the bot, paste the text or screenshot of the concern being declared as P0, then click "Build Overview" to generate a formatted P1/P0 overview that will be sent to the group chat. If anything is unclear, you can watch the video below.</p>
+<p class="img-wrap"><img src="attachments/emergency-flow-automation/features/image 5.png" alt="image.png" loading="lazy" /></p>
+<p>These are the four starting buttons when bot notifies us to generate an overview and I will show you how to demonstrate their functions and how it works</p>
+<h4>I Build Overview</h4>
+<p></em>You need to first paste the text, upload a screenshot of the related concern, or forward the message containing the concern before using this function. It will generate a ready-to-send overview for the specific group where the P0 is being declared. Can follow the process of recording below<em></p>
+<p class="video-wrap"><video controls preload="metadata" src="attachments/emergency-flow-automation/features/Lark20260714-101833.mp4"></video></p>
+<p class="img-wrap"><img src="attachments/emergency-flow-automation/features/image 22.png" alt="image.png" loading="lazy" /></p>
+<p></em>This is the generated overview that was created upon clicking build overview<em></p>
+<h4>II Clear draft </h4>
+<ul>
+<li>This function is used to update the data for the overview based on the latest issue details you provide. You can refer to this recording when using it. It ignores the previously submitted information and generates an updated overview using the new issue details you provide.</li>
+</ul>
+<p class="video-wrap"><video controls preload="metadata" src="attachments/emergency-flow-automation/features/Lark20260714-102418.mp4"></video></p>
+<p class="img-wrap"><img src="attachments/emergency-flow-automation/features/image 19.png" alt="image.png" loading="lazy" /></p>
+<p></em>Note - When you click <strong>**Clear Draft</strong>**, this prompt will appear to notify you. After confirming, you can enter a <em>new issue, and the system will generate a new overview.</p>
+<ul>
+<li><strong></em>Participants</strong><em> - This feature lets you see which users have already joined the meeting. You can refer to the recording below for guidance.</li>
+</ul>
+<p class="video-wrap"><video controls preload="metadata" src="attachments/emergency-flow-automation/features/Lark20260714-104548.mp4"></video></p>
+<p class="img-wrap"><img src="attachments/emergency-flow-automation/features/Screenshot 2026-07-14 at 10.47.21 AM.png" alt="Screenshot 2026-07-14 at 10.47.21 AM.png" loading="lazy" /></p>
+<ul>
+<li><strong></em>Help</strong><em> - This provides guidelines on how to use each button displayed by the bot during the overview creation process.</li>
+</ul>
+<p class="video-wrap"><video controls preload="metadata" src="attachments/emergency-flow-automation/features/Lark20260714-112535.mp4"></video></p>
+<p class="img-wrap"><img src="attachments/emergency-flow-automation/features/img_v3_0213j_0ef8006f-6f71-4909-a767-4c4eb6fc44hu.jpg" alt="img_v3_0213j_0ef8006f-6f71-4909-a767-4c4eb6fc44hu.jpg" loading="lazy" /></p>
+<p>###</p>
+<p>2.2 <strong></em>Bot features - overview preview</strong><em></p>
+<p>Going back to <a href="https://casinoplus.sg.larksuite.com/wiki/QdJqwAf8Uiz4q6kQxeylJKBmg1b#share-N5dldMWQkojg5ux2utxlSM2Egaf" target="_blank" rel="noopener"><strong></em>Build overview</strong><em></a> once you generate the overview, a preview will be displayed. In this section, we will go through the functions available in the Overview Preview.</p>
+<p class="img-wrap"><img src="attachments/emergency-flow-automation/features/image 20.png" alt="image.png" loading="lazy" /></p>
+<h4>A. Overview preview functions</h4>
+<h5>I Send to group</h5>
+<p></em>Upon using this function it can send directly to specific group chat where p0 is being declared<em></p>
+<p class="video-wrap"><video controls preload="metadata" src="attachments/emergency-flow-automation/features/Lark20260714-115213.mp4"></video></p>
+<h6>1. Incomplete details </h6>
+<p></em>These additional features ensure that the overview cannot be sent to the group until all required details have been completed.<em></p>
+<p class="video-wrap"><video controls preload="metadata" src="attachments/emergency-flow-automation/features/Lark20260714-115839.mp4"></video></p>
+<p class="img-wrap"><img src="attachments/emergency-flow-automation/features/image 8.png" alt="image.png" loading="lazy" /></p>
+<h5>II Generate</h5>
+<p></em>By using the <strong>**Generate</strong>** button, the AI will rephrase the issue that was used to generate the overview.<em></p>
+<p class="video-wrap"><video controls preload="metadata" src="attachments/emergency-flow-automation/features/Lark20260714-121706.mp4"></video></p>
+<h5>III Edit</h5>
+<p></em> You can edit the details provided in the Overview Preview, including changing the incident time using the calendar, as well as modifying the <strong>**Issue</strong><strong>, </strong><strong>Impact Scope</strong><strong>, and </strong><strong>Support Request</strong>** sections.<em></p>
+<p class="video-wrap"><video controls preload="metadata" src="attachments/emergency-flow-automation/features/Lark20260714-122511.mp4"></video></p>
+<h6>1. Edit sent overview</h6>
+<p></em>These additional features allow you to edit an overview even after it has been sent to the group chat. If the overview was sent with incorrect details, you can still update and correct the information.<em></p>
+<p></em>You can refer to the video below to see how the overview can be edited even after it has already been sent to the group chat.<em></p>
+<p class="video-wrap"><video controls preload="metadata" src="attachments/emergency-flow-automation/features/Lark20260714-123215.mp4"></video></p>
+<p class="img-wrap"><img src="attachments/emergency-flow-automation/features/img_v3_0213j_78b98797-fcd0-40ca-8880-c386e6ab79hu.jpg" alt="img_v3_0213j_78b98797-fcd0-40ca-8880-c386e6ab79hu.jpg" loading="lazy" /></p>
+<h5>IV Cancel</h5>
+<p></em>The <strong>**Cancel</strong>** function removes the generated overview preview and returns you to the starting point, allowing you to build a new overview from scratch.<em></p>
+<p class="video-wrap"><video controls preload="metadata" src="attachments/emergency-flow-automation/features/Lark20260714-141107.mp4"></video></p>
+<p class="img-wrap"><img src="attachments/emergency-flow-automation/features/image 10.png" alt="image.png" loading="lazy" /></p>
+<p>###</p>
+<p><strong></em>2.3 Bot features - Recalling overview </strong><em></p>
+<p></em>Since this section is related to the overview, we can also discuss the other bot features that were implemented to support it.<em></p>
+<p></em>Whenever an overview is recalled to the group chat, it will be reverted to draft status and sent back to the bot chat.<em></p>
+<p class="video-wrap"><video controls preload="metadata" src="attachments/emergency-flow-automation/features/Lark20260714-143845.mp4"></video></p>
+<p class="img-wrap"><img src="attachments/emergency-flow-automation/features/image 18.png" alt="image.png" loading="lazy" /></p>
+<h3>2.4 Bot features - Create Manual Overview</h3>
+<p></em>This feature is intended for special cases, such as when we forget to create an overview before the meeting ends. Under our normal process, we always send the overview during the meeting. This feature simply provides a way to create and send the overview afterward if it was accidentally missed before the meeting ended.<em></p>
+<p>Just type on the bot</p>
+<p><strong>coe</strong> - if you need to send it to the emergency group</p>
+<p class="img-wrap"><img src="attachments/emergency-flow-automation/features/img_v3_0212b_e875f6f7-d250-49fe-8e5c-537b794317hu.jpg" alt="img_v3_0212b_e875f6f7-d250-49fe-8e5c-537b794317hu.jpg" loading="lazy" /></p>
+<p><strong>cog</strong> - if you need to send to game urgent</p>
+<p class="img-wrap"><img src="attachments/emergency-flow-automation/features/img_v3_0212b_a37fa863-9765-4213-9b10-3e35670677hu.jpg" alt="img_v3_0212b_a37fa863-9765-4213-9b10-3e35670677hu.jpg" loading="lazy" /></p>
+<p>If you wanted to cancel the manual create overview for emergency group and game urgent , just type "<strong>C</strong>"</p>
+<p>Take note - If you selected the wrong example, for instance, if you wanted to use <strong>COG</strong> but you have already put <strong>COE</strong> just cancel it first by typing <strong>"C"</strong>.</p>
+<p class="img-wrap"><img src="attachments/emergency-flow-automation/features/image 1.png" alt="image.png" loading="lazy" /></p>
+<h2>Sending deployment status within 48 hrs</h2>
+<p></em>We don't need to perform any action for this automation because it only serves as a notification for the SRE team, informing them of deployments made within the last 48 hours. The SRE team reviews this information to determine whether any deployed services may have been affected or could have caused the P0<em></p>
+<p class="img-wrap"><img src="attachments/emergency-flow-automation/features/img_v3_0213j_94e9207a-d31a-4501-a5de-4ef0bcaa2ahu.jpg" alt="img_v3_0213j_94e9207a-d31a-4501-a5de-4ef0bcaa2ahu.jpg" loading="lazy" /></p>
+<p class="img-wrap"><img src="attachments/emergency-flow-automation/features/img_v3_0213j_8884fc15-1679-4911-a2c4-224a68bac9hu.jpg" alt="img_v3_0213j_8884fc15-1679-4911-a2c4-224a68bac9hu.jpg" loading="lazy" /></p>
+<p><strong></em>Take note:</strong>** This information will only be sent to the P0 incident group. You can refer to this link to see what it actually looks like.<em></p>
+<h2>Sending core metrics graph screenshot</h2>
+<p></em>Also, for this automation, we do not need to take any action on this part. The bot simply sends screenshots of the core metrics dashboard for 6 hours. This automation is triggered after the <strong>**"</strong><em><a href="https://casinoplus.sg.larksuite.com/wiki/QdJqwAf8Uiz4q6kQxeylJKBmg1b#share-BPo2dqM9soUwazxX2r9l7ATXg2f" target="_blank" rel="noopener"><strong></em>Sending Deployment Status Within 48 Hours</strong><em></a><strong></em>"</strong>** automation is completed. <em></p>
+<p class="img-wrap"><img src="attachments/emergency-flow-automation/features/image 6.png" alt="image.png" loading="lazy" /></p>
+<p><strong></em>Take note:</strong>** This information will only be sent to the P0 incident group. You can refer to this link to see what it actually looks like.<em></p>
+<h3>A. **Provides screenshot depends on timeframe</h3>
+<p></em>Can asked the bot to provide a screenshot of core metrics with the given time frame . It can be only used in the OSE-SRE P0 incident group<em></p>
+<p class="video-wrap"><video controls preload="metadata" src="attachments/emergency-flow-automation/features/20260714160043.mp4"></video></p>
+<p class="img-wrap"><img src="attachments/emergency-flow-automation/features/image 2.png" alt="image.png" loading="lazy" /></p>
+<p>can refer to this video in requesting screenshot to bot</p>
+<h3>B. Screenshot interval</h3>
+<p></em>With this feature, the bot automatically sends screenshots at the configured interval defined in the code. <em></p>
+<p></em>The current setup was set as 20 mins<em></p>
+<p class="img-wrap"><img src="attachments/emergency-flow-automation/features/image 12.png" alt="image.png" loading="lazy" /></p>
+<p><strong></em>Take note:</strong>** This information will only be sent to the P0 incident group. You can refer to this link to see what it actually looks like.<em></p>
+<p>##</p>
+<p>5. <strong>Automate inviting and calling lark users on P1/P0 meetings</strong></p>
+<p>This will help us invite the duty personnel directly to our Lark platform by simply typing the specific commands below.</p>
+<p>By the way, I also included this here: whenever there is a P0, the bot will automatically invite Aldan,miyu and our OSE heads . No need to type commands as they will be invited automatically.</p>
+<h3>A. Call Commands</h3>
+<p>Type these commands in the incident group while the P0 meeting is running to call people into the meeting</p>
+<p>Developer Duty</p>
+<ul>
+<li>/fe — Frontend</li>
+<li>/fpms — FPMS</li>
+<li>/pms — PMS</li>
+<li>/cpms — CPMS</li>
+</ul>
+<p>OM Duty</p>
+<ul>
+<li>/scpms, /sfpms, /sfe, /spms — CPMS / FPMS / FE / PMS SRE</li>
+<li>/dba — DBA</li>
+<li>/sosm — LiveSlot SRE</li>
+</ul>
+<p>Direct Commands</p>
+<ul>
+<li>/c @Name — Calls the tagged person(s).</li>
+<li>/m — Calls the Major P0 contact list @Bk @Yang @Koo @YC @Wennie @Eden @Jun Meng @Jayden Liu</li>
+<li>/e — No response → Escalate to @Wei Siong @Adrian Chong</li>
+</ul>
+<p>Additional Commands for Game urgent-游戏紧急群</p>
+<p>SRE Game (rings the primary SRE contact)</p>
+<ul>
+<li>/srebac — Baccarat</li>
+<li>/srer — Roulette</li>
+<li>/sredt — Dragon Tiger</li>
+<li>/sresic — Sic Bo</li>
+<li>/srebl — Blackjack</li>
+<li>/srepai — Pai Gow</li>
+<li>/srecg — Color Game</li>
+<li>/srepp — Pula Puti</li>
+<li>/sredb — Drop Ball</li>
+<li>/sreib — In Between</li>
+<li>/sre \<game\> — any game by its name (e.g. /sre Baccarat)</li>
+</ul>
+<p>PO Product Manager (rings the primary Product Manager)</p>
+<ul>
+<li>/pobac — Baccarat</li>
+<li>/pobt — Baccarat Tournament</li>
+<li>/por — Roulette</li>
+<li>/podt — Dragon Tiger</li>
+<li>/posic — Sic Bo</li>
+<li>/pobl — Blackjack</li>
+<li>/popai — Pai Gow</li>
+<li>/pocg — Color Game</li>
+<li>/popp — Pula Puti</li>
+<li>/podb — Drop Ball</li>
+<li>/poib — In Between</li>
+<li>/poht — Hantak</li>
+<li>/poosm — OSM</li>
+<li>/poegs — EGS</li>
+<li>/poev — Evo Live Games</li>
+<li>/poez — EEZE Live Game</li>
+<li>/pogm — Marble Race: Las Vegas / Marble 5vs5: Monaco</li>
+<li>/popt — Playtech Live Game</li>
+<li>/posb — SportBet/Ebet</li>
+<li>/pogz — Tongits Plus/Texas Poker / Tongits Joker/Pusoy Plus/Lucky 9 Plus</li>
+<li>/po \<game\> — any other game by its exact name (e.g. /po Baccarat (if all tables are maintenance))</li>
+</ul>
+<p>EGAME SRE</p>
+<ul>
+<li>/segame \<game\> — For example: /segame Bakunawa (works with any EGAME title using its exact game name).</li>
+</ul>
+<p>Reply Thread</p>
+<p>Use /c @Name in the reply thread to call additional people from the contact list. Once a contact joins the meeting, the bot automatically confirms their attendance—no reply is required.</p>
+<p>Combining Commands</p>
+<p>You can combine multiple commands in a single message — just one leading slash. For example:</p>
+<ul>
+<li>/cpms fpms sfpms fe</li>
+<li>/c @Name1 @Name2 @Name3</li>
+<li>/cpms fpms /c @Name1 @Name2</li>
+</ul>
+<p>If a Command Doesn't Work</p>
+<p>If any command is not working, you can always use the /c command to call people directly. For example:</p>
+<p>/c @Renzel Hernandez @Name1 @Name2</p>
+<p><strong>Additional info:</strong> I also included this entire set of instruction commands in the bot's message whenever a P0 is declared. It appears above the Overview prompt, so we can use it as a guide whenever we need to invite users to the Lark meeting.</p>
+<p class="img-wrap"><img src="attachments/emergency-flow-automation/features/image 16.png" alt="image.png" loading="lazy" /></p>
+<h4>I Types of call commands</h4>
+<p></em><code>Always tagged the bot when using commands</code><em></p>
+<h5>Normal User Invite</h5>
+<p>Simply mention the bot, then type <code>/c</code> and tag the user you want to invite and call.</p>
+<p><strong></em>Example command used in the video  - @P1/P0-automation-bot /c @name</strong><em></p>
+<p class="video-wrap"><video controls preload="metadata" src="attachments/emergency-flow-automation/features/Lark20260727-112533.mp4"></video></p>
+<p class="img-wrap"><img src="attachments/emergency-flow-automation/features/img_v3_02140_d8cab435-047e-4cba-8511-5157d8f94chu.jpg" alt="img_v3_02140_d8cab435-047e-4cba-8511-5157d8f94chu.jpg" loading="lazy" /></p>
+<p>This is the notification that appears after we have successfully reached out to the user.</p>
+<p class="img-wrap"><img src="attachments/emergency-flow-automation/features/image.png" alt="image.png" loading="lazy" /></p>
+<p>And this is the notification that the invited user receives when we invite them to join the meeting.</p>
+<h5>2. Using Keywords</h5>
+<p>The keywords I was referring to commands such as <code>/fe</code>, <code>/fpms</code>, and others listed under <a href="https://casinoplus.sg.larksuite.com/wiki/QdJqwAf8Uiz4q6kQxeylJKBmg1b#share-RYNedlvm1o6zqxxyoAXl1VnCgWb" target="_blank" rel="noopener"><strong>Call Commands</strong></a>. Its different from the command <code>/c @name</code>, which is still used to mention a specific user.</p>
+<p>When any of these keyword commands are triggered, the bot will automatically invite the user who is currently on duty for the specific team we are looking for.</p>
+<p><strong></em>Example command used in the video - /fpms</strong><em></p>
+<p class="video-wrap"><video controls preload="metadata" src="attachments/emergency-flow-automation/features/Lark20260727-114729.mp4"></video></p>
+<p>#####</p>
+<p><strong>3. Multiple User Invite</strong></p>
+<p>You can combine multiple commands in a single message with just one leading slash.</p>
+<p> For example:</p>
+<p>/cpms fpms sfpms fe</p>
+<p>/c @Name1 @Name2 @Name3</p>
+<p>/cpms fpms /c @Name1 @Name2</p>
+<p><strong></em>Example command used in the video - /sfpms dba sosm </strong><em></p>
+<p class="video-wrap"><video controls preload="metadata" src="attachments/emergency-flow-automation/features/Lark20260727-115740.mp4"></video></p>
+<p><strong></em>This command is used to invite multiple users too, but only specific designated personnel.</strong><em></p>
+<p>For a <strong>Major P0</strong>, you can use the following command to reach out to all designated Major P0 checkpersons if the incident is classified as a major issue:</p>
+<ul>
+<li><code>/m</code> — Calls the Major P0 contact list: @Bk, @Yang, @Koo, @YC, @Wennie, @Eden, @Jun Meng, and @Jayden Liu.</li>
+</ul>
+<p>The following command is used during the escalation process if there is still no response from the SRE personnel on duty:</p>
+<ul>
+<li><code>/e</code> — Escalates the incident to @Wei Siong and @Adrian Chong when there is no response from the SRE duty team.</li>
+</ul>
+<h5>For game related</h5>
+<p>If the issue is related to a P1/P0 game issue, we can use commands such as <code>/pobac</code> and <code>/srebac</code>.</p>
+<p>These commands will automatically reach out to and invite the primary checkperson for Baccarat from both the Product Owner and SRE teams same as the "<a href="https://casinoplus.sg.larksuite.com/wiki/QdJqwAf8Uiz4q6kQxeylJKBmg1b#share-YIHbdHHeYo28cLxqOPVlE70Bgkc" target="_blank" rel="noopener"><strong>Using keywords</strong></a>" feature</p>
+<p>For the EGAME SRE team, since they handle many different games, you can simply type the <code>/segame</code> command followed by the game name. For example, if the issue is related to Maria Makiling, use:</p>
+<p><code>/segame Maria Makiling</code></p>
+<p>The bot will automatically reach out to and invite the SRE, who is currently check person for that specific game.</p>
+<p><strong></em>Example command used in the video - /segame Maria makiling</strong><em></p>
+<p class="video-wrap"><video controls preload="metadata" src="attachments/emergency-flow-automation/features/Lark20260727-121316.mp4"></video></p>
+<p></em>This can also work in Game PO and Game SRE - /po \<game\> /sre \<game\><em></p>
+<h2>TESTING GROUP</h2>
+<h3>P1/P0 bot test group </h3>
+<p>Here, you can test how the P1/P0 automation bot works. You can simulate and demonstrate the P1/P0 workflow by triggering incidents in this group.</p>
+<p>You can use this group for testing scenarios such as declaring a P0 incident and generating a meeting link.</p>
+<p><strong>"P1/P0 Bot test Group"</strong></p>
+<p class="img-wrap"><img src="attachments/emergency-flow-automation/features/image 3.png" alt="image.png" loading="lazy" /></p>
+<p>Also, add the OM Duty account to this group. This group is used to test automations such as sending screenshot graphs and deployment status updates.</p>
+<p><strong>"OSE-SRE P0 Incident Group Test"</strong></p>
+<p class="img-wrap"><img src="attachments/emergency-flow-automation/features/image 24.png" alt="image.png" loading="lazy" /></p>
+<p>Additional info: this bot will dm duty if we do testing on that test group</p>
+<p><strong>P1/P0-automation-bot-DEV</strong></p>
+<p class="img-wrap"><img src="attachments/emergency-flow-automation/features/image 14.png" alt="image.png" loading="lazy" /></p>
+<p>##</p>
+<p><strong>MONITORING GROUP</strong></p>
+<h3>P1/P0 bot logs monitoring group</h3>
+<p>This group is used to monitor every P1/P0 session that occurs in the actual Emergency, Game Urgent, or Test groups. It displays logs and error messages generated while the bot is in use.</p>
+<p>This prompt will appear after the meeting ends and provides a summary of how the bot worked during the session, including any errors and other relevant details.</p>
+<p class="img-wrap"><img src="attachments/emergency-flow-automation/features/image 11.png" alt="image.png" loading="lazy" /></p>
+<p></em>If you encounter any issues, you can check this group for the logs and let me know.*</p>
+</div>
+<script src="doc.js"></script>
+</body>
+</html>

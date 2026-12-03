@@ -1,0 +1,1646 @@
+lark-ops-ai — System Documentation 
+ 
+ 
+ 
+ lark-ops-ai docs 
+ Deployment 
+ P0 Session 
+ Overview 
+ Issue Watch 
+ VC Ring 
+ Grafana 
+ Recording 
+ Monitoring 
+ 
+ 
+
+ 
+ 
+ 
+ lark-ops-ai · docs
+
+ 
+ Deployment: Lark Cloud → Your server (ECS Aliyun) → Groq / Claude / Lark API
+ 
+
+ 
+ Lark Cloud pushes webhooks to your domain. nginx terminates TLS and forwards to
+ lark-ops-ai.service 
+ (uvicorn on port 8000). Your Python code then calls outbound APIs to reply in Lark and run AI.
+ 
+
+ 
+
+ 
+ Full flow 
+ Inbound 
+ Outbound 
+ Features 
+ 
+
+ 
+
+ 
+ Legend 
+ Inbound — Lark Cloud → your HTTPS URL 
+ Outbound — your server → internet APIs 
+ Optional — same server, local HTTP (lark-forwarder) 
+ 
+
+ 
+ 
+ 
+
+ 
+ Lark Cloud (SaaS)
+
+ 
+
+ 
+ Your server (ECS Aliyun) — inbound
+
+ 
+
+ 
+
+ 
+ 
+ 
+ 
+ ☁️ 
+ 
+ Lark / Feishu Cloud
+
+ Groups · DM · VC · Cards
+
+ 
+
+ 
+
+ Events pushed to your webhook URL:
+
+ 
+ im.message.receive_v1
+
+ card.action.trigger
+
+ vc.meeting.join_meeting_v1
+
+ vc.meeting.leave_meeting_v1
+
+ vc.meeting.meeting_ended_v1
+
+ vc.meeting.recording_ready_v1
+
+ 
+ 
+ POST HTTPS → your domain
+ 
+
+ /lark/webhook
+
+ Browser OAuth (VC ring): GET /vc/oauth/callback
+
+ 
+
+ 
+
+ 
+ TLS 443 
+ 
+ 
+ 
+
+ 1 
+ 
+
+ 
+ 
+ 
+ 
+ Your server (ECS Aliyun) 
+ public IP :443 → nginx 
+ 
+
+ 
+ 
+ nginx
+
+ SSL termination, reverse proxy
+
+ → 127.0.0.1:8000
+
+ 
+
+ 
+ 
+ 
+ 
+
+ 2 
+ 
+
+ 
+ 
+ uvicorn + FastAPI
+
+ main.py 
+ 
+
+ POST /lark/webhook · reply code 0 fast
+
+ Background: _process_lark_payload 
+
+ 
+ lark_logic.py 
+ handlers.py 
+ session.py 
+ issue_watch.py 
+ vc_ring.py 
+ vc_recording_fanout 
+ graph_screenshot 
+ bitable_adjustments 
+ 
+
+ 
+
+ 
+
+ 
+ 
+ systemd 
+ lark-ops-ai.service 
+ WorkingDir: /root/lark-ops-ai-dev · port 8000
+
+ 
+
+ 
+ Optional: lark-forwarder 
+ :8010 
+ Overview bot posts to broadcast group (2nd Lark app)
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+ egress 
+ 
+ 
+ 
+
+ 3 
+ 
+
+ 
+ 
+ 
+ Outbound — external clouds
+
+ 
+ ☁️ Groq Cloud
+
+ api.groq.com
+
+ Overview text, OCR on screenshots, wiki Q&A, Issue Watch failover
+
+ 
+
+ 
+ ☁️ Anthropic Cloud
+
+ api.anthropic.com
+
+ Issue Watch classify (optional, Claude first when key set)
+
+ 
+
+ 
+ ☁️ Lark Open Platform
+
+ open-sg.larksuite.com
+
+ IM, VC reserve/end, cards PATCH, urgent ring, recording permissions, Bitable
+
+ 
+
+ 
+ 2nd Lark app (optional)
+
+ Overview bot via lark-forwarder — posts to broadcast group
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+ 
+ Features inside lark-ops-ai (p0_logic)
+
+ All triggered after Lark Cloud sends an event to your webhook — not separate servers unless noted. Click a card to open its flow-chart page. 
+
+ 
+ 
+ P0 Session lifecycle → 
+
+ Keyword / AI declare → VC reserve → participants → end / cancel + log wrap-up
+
+ 
+
+ 
+ Ongoing reminder + buzz → 
+
+ DM duty + 加急 at major 5-min / minor 10-min while the P0 meeting is still active (session.py)
+
+ 
+
+ 
+ Overview builder → 
+
+ DM draft + OCR → bilingual preview → Send to group + forwarder broadcast
+
+ 
+
+ 
+ Bitable deploy / ops cards → 
+
+ On declare / after Send — query deploy + ops Bitable tables, post paged cards
+
+ 
+
+ 
+ Issue Watch → 
+
+ Claude → Groq → keyword classify → threshold → alert DM + buzz; human Declare P0
+
+ 
+
+ 
+ VC Ring → 
+
+ Page today's duty into the live VC (/c /m /fe /srebac); fixed-inviter OAuth
+
+ 
+
+ 
+ Grafana screenshot → 
+
+ Render-API / Playwright capture on P0 or on-demand → post images
+
+ 
+
+ 
+ Recording fan-out → 
+
+ recording_ready → owner-OAuth permissions → card + link to hub groups
+
+ 
+
+ 
+ Monitoring / log alerts → 
+
+ Root-logger ERROR alerts + P0 session Claude wrap-up → monitoring chat
+
+ 
+
+ 
+ Wiki AI (optional)
+
+ Separate group — wiki_ai_logic + Groq + linked Docx (no dedicated page)
+
+ 
+
+ 
+
+ 
+
+ 
+ In-memory state (P0_SESSIONS, drafts) is lost on restart. Service name: lark-ops-ai.service — not lark-ops-ai-dev.service.
+
+ 
+ diagram v3 
+ ECS Aliyun 
+ 
+
+ 
+ 
+
+ 
+ 
+ LARK-OPS-AI · FEATURE DOCS
+
+ P0 Session lifecycle — declare → meeting → end
+
+ The spine every other feature hangs on. A P0/P1 declaration reserves a Lark VC meeting, posts the join link, DMs duty, tracks who joins/leaves, and tears the session down on end , cancel , or the VC closing on its own — writing a log wrap-up each time.
+
+ 
+ Flow chart 
+ Steps 
+ Scripts & APIs 
+ Gotchas 
+ 
+
+ 
+ 
+ 
+ Declare
+
+ typed p0 · keyword + AI triage · p1 Yes/No card · Issue Watch
+
+ dedupe + exclusive lock 
+
+ session.py · start_p0
+
+ single-meeting guard (active / disk / cooldown) unless multi-mode
+
+ 
+
+ lark_client · create_vc_reserve
+
+ POST vc/v1/reserves/apply · auto-record → join link + meeting_no
+
+ build P0_SESSIONS state 
+
+ post & hand-off
+
+ 
+ meeting notice link unfurl to group (+ boss/hub fan-out for P0) 
+
+ DM duty ring cheat-sheet + green Build-overview card 
+
+ hooks Bitable deploy/ops cards · Grafana screenshot 
+
+ timer auto-cancel if no external joins 
+
+ ongoing buzz DM duty + 加急 at 5 / 10 min if still active 
+
+ 
+
+ 
+
+ VC events → main.py 
+
+ join / leave → participants.py
+
+ bind meeting_id · add/remove name · fire ring & check-person hooks
+
+ end · cancel · native-ended 
+
+ end_p0_session / cancel_p0_session
+
+ end VC · flip card to terminal · schedule recording fan-out · log summary
+
+ Session key = chat_id (or chat_id#meeting_no for concurrent meetings). State in P0_SESSIONS + optional disk ( P0_SHARED_STATE_DIR ) for multi-replica + crash recovery.
+
+ 
+
+ Three tear-down paths converge on end_p0_session : a typed end , a typed cancel (recalls the link, drops the overview DM), and the native meeting_ended_v1 event (skips the now-404 /end call). Cancel pre-registers the meeting so the ensuing native-ended event doesn't double-post a card.
+
+ 
+
+ 
+ 
+ 
+ Ordered flow — every step, its script, and external calls
+
+ 
+ # Script · function What happens External 
+ 
+ 1 main.py · _process_lark_payload decrypt AES event, classify im.message.receive_v1 , return 200, dispatch to background Lark 
+ 2 lark_logic.py · process_message route text; P0/P1 keyword match + guards (negation, ignore-list, active session), then AI triage Groq (triage) 
+ 3 _try_consume_keyword_trigger_dedupe drop duplicate Lark deliveries (same create_time + text) before declaring — 
+ 4 session.py · start_p0 take exclusive_lock(chat_id) ; single-meeting guard (active / disk / cooldown) unless multi-mode — 
+ 5 lark_client · create_vc_reserve POST vc/v1/reserves/apply with owner + auto_record → link, reserve_id, meeting_no. Empty link → abort Lark VC 
+ 6 session.py · start_p0 build P0_SESSIONS[key] (priority, start_epoch, link, ids, participants=[], ring seeds); seed host placeholder — 
+ 7 _post_meeting_link_unfurl_notice plain-text "🚨 P0 meeting created" + raw URL (native VC unfurl) to the meeting-card chat; store meeting_invite_message_id Lark IM 
+ 8 _fanout_p0_meeting_created_link_notice (P0 only) same notice to boss/hub groups; store fanout_link_mids for later recall Lark IM 
+ 9 session_disk.save_session + DM hooks persist row; DM duty the ring guide + green Build-overview card; Bitable + Grafana hooks (each guarded by mid-flight cancel) Lark IM 
+ 10 schedule_vc_auto_cancel_if_no_external_joins spawn a daemon timer tagged with a run_id — 
+ 10b schedule_p0_ongoing_dm_buzz Ongoing reminder + buzz: arm major (5 min) / minor (10 min) timers → if the meeting is still active, DM the duty a reminder card ( build_p0_ongoing_dm_buzz_card ) naming P0_ONGOING_CONTACT_NAMES + a Lark 加急. Run-id-guarded; stops when the session ends Lark IM + 加急 
+ 11 main.py · vc.meeting.join_meeting_v1 bind_live_meeting_id , count external join (open_id ≠ trigger), strip host placeholder, add_meeting_participant ; fire ring / check-person / sre_game hooks Lark VC 
+ 12 main.py · vc.meeting.leave_meeting_v1 participants.remove_meeting_participant(name) Lark VC 
+ 13 schedule_vc_auto_cancel…worker timer fires: if vc_external_join_count == 0 and run_id current → cancel_p0_session . Skips if anyone joined — 
+ 14 session.py · end_p0_session typed "end": PATCH vc/v1/meetings/{id}/end , flip invite card to "ended", pop session, schedule recording fan-out, summarize_session_logs Lark VC/IM 
+ 15 session.py · cancel_p0_session typed "cancel": pre-mark cancelled, recall fanout_link_mids , post "cancelled" notice, drop deferred overview DM, log summary Lark IM 
+ 16 main.py · vc.meeting.meeting_ended_v1 native close → end_p0_session_by_meeting_ref(skip_vc_end=True) ; guarded by "recently cancelled" Lark VC 
+ 
+ 
+ 
+
+ 
+
+ 
+ 
+ 
+ 
+ Connected scripts
+
+ 
+ features/session/session.py start_p0 , end_p0_session , cancel_p0_session , timers — the lifecycle core.
+
+ features/session/participants.py add/remove/format the VC participant list.
+
+ features/session/session_disk.py disk persistence + exclusive_lock + stale age-out.
+
+ lark_logic.py declare routing, keyword + AI triage, end/cancel commands.
+
+ main.py webhook + the vc.meeting.* events → session hooks.
+
+ p0_logic/lark_client.py create_vc_reserve , end_vc_meeting , IM post/patch/recall.
+
+ p0_logic/cards.py meeting-link notice + terminal (ended/cancelled) cards.
+
+ p0_logic/config.py all env getters (groups, auto-cancel, multi-mode, persistence).
+
+ 
+
+ 
+
+ 
+ Lark APIs used
+
+ 
+ Purpose Endpoint Scope 
+ 
+ Create meeting POST vc/v1/reserves/apply (auto_record) vc:reserve 
+ End meeting PATCH vc/v1/meetings/{id}/end vc:meeting 
+ Active meeting id GET vc/v1/reserves/{id}/get_active_meeting vc:reserve 
+ Cancel (no join) DELETE vc/v1/reserves/{id} vc:reserve 
+ Notices / DMs POST/PATCH im/v1/messages + recall im:message 
+ Inbound events vc.meeting.{join,leave,ended,recording_ready}_v1 event sub 
+ 
+ 
+ 
+
+ 
+ Lark permissions (scopes)
+
+ 
+ Scope Token Used for 
+ 
+ vc:reserve bot tenant create the meeting ( reserves/apply ) 
+ vc:meeting · vc:meeting:readonly bot tenant end meeting · read meeting info 
+ vc:meeting.meetingevent:read event sub join / leave / ended events 
+ im:message · im:message:send_as_bot bot tenant meeting notice, DMs, fan-out 
+ im:message:update · im:message:recall bot tenant flip card to "ended" · recall links on cancel 
+ contact:user.base:readonly bot tenant resolve the host's display name 
+ 
+ 
+ Create/end run on the bot tenant token . Confirm im:message:update / :recall are granted — the card flip to "ended" & the cancel-recall need them. Full list: docs/IT_LARK_DEV_APP_CHECKLIST.md .
+
+ 
+
+ 
+
+ 
+
+ 
+ 
+ 
+ Gotchas learned the hard way
+
+ Stale sessions block all future declares. A natively-ended VC (no typed end/cancel) never runs delete_session , so sessions/<chat>.json lingers and the single-meeting guard rejects new declares. Aged out at P0_SESSION_DISK_MAX_AGE_HOURS (default 12), or rm the file.
+
+ Auto-cancel needs open_ids on the join event. vc_external_join_count only increments for a join carrying an open_id ≠ trigger . A real-but-anonymous join can't stop the empty-room auto-cancel. The timer is guarded by a run_id so stale reschedules are ignored.
+
+ Cancel ≠ End. Cancel recalls the join link everywhere + drops the deferred overview-builder DM; end flips the card to "ended" + flushes it. Both post a log wrap-up. Cancel's API force-end is opt-in ( P0_VC_CANCEL_API_END_ENABLED ) because tenant tokens get 99991663 — default cancel just recalls the link and lets the VC close when people leave.
+
+ Double-declare / double-end. Dedupe at declare ( _try_consume_keyword_trigger_dedupe ) AND cross-process via exclusive_lock(chat_id) . Cancel pre-registers _mark_meeting_cancelled so the Lark-fired meeting_ended_v1 doesn't post a redundant "ended" card over the "cancelled" one.
+
+ 
+
+ 
+
+ Source of truth: features/session/session.py . · State: P0_SESSIONS + P0_SHARED_STATE_DIR . · Deploy: git pull + systemctl restart lark-ops-ai .
+
+ 
+ 
+ LARK-OPS-AI · FEATURE DOCS
+
+ Overview builder — draft → preview → send
+
+ Turns pasted text + screenshots (DM'd to the bot) into a bilingual incident overview. The draft accrues per operator, an AI preview is generated, and on Send it posts to the incident group — optionally re-broadcast by a second Lark app via the forwarder — plus deploy/ops Bitable cards.
+
+ 
+ Flow chart 
+ Steps 
+ Scripts & deps 
+ Gotchas 
+ 
+
+ 
+ 
+ 
+ Trigger
+
+ P0 declare DMs green card · operator DMs text/images · coe / cog 
+
+ 
+
+ handlers · handle_dm_generate_overview
+
+ route DM → resolve target group / existing draft
+
+ text · images 
+
+ drafts · add_text / add_image
+
+ clean text · OCR images (Claude → Groq vision) → per-operator draft on disk
+
+ preview (auto ~6s or button) 
+
+ _build_preview_from_draft
+
+ support map (Lark Sheets) + bilingual issue/impact (Claude → Groq) — in parallel
+
+ 
+
+ preview card → operator DM
+
+ Send · Edit · Generate again · Cancel
+
+ Send 
+
+ try_claim_overview_send
+
+ atomic send-lock — no double post · resolve routing (primary + broadcast)
+
+ 
+
+ post targets
+
+ 
+ primary blue overview card → incident / overview group 
+
+ broadcast forwarder → 2nd Lark app → broadcast group 
+
+ bitable deploy 📦 + ops 🔴 cards 
+
+ 
+
+ 
+
+ The forwarder ( lark-forwarder/forwarder.py ) is a separate FastAPI + separate Lark app — used only when LARK_OVERVIEW_FORWARDER_ENABLED + a broadcast oc_ is mapped in INCIDENT_OVERVIEW_SEND_MAP .
+
+ 
+
+ A parallel Bitable-on-declare path (independent of the DM flow) posts the same deploy/ops cards the moment a P0 is declared — deduped per session so the after-overview path doesn't repost.
+
+ 
+
+ 
+ 
+ 
+ Ordered flow — every step, its script, and external calls
+
+ 
+ # Script · function What happens External 
+ 
+ 1 session.py · start_p0 on P0/P1 declare, DM the operator the green "Build overview" card + seed an empty draft (target_chat, source_incident). One active card per operator; extras queue FIFO Lark IM 
+ 2 main.py · lark_webhook a p2p DM ( im.message.receive_v1 ) extracts text + image keys, returns 200, calls handle_dm_generate_overview per text and per image Lark 
+ 3 handlers · handle_dm_generate_overview route DM: help/clear/status first; coe / cog resolves a target via P0_STANDALONE_OVERVIEW_TAGS /labels; else resolve target from draft → session — 
+ 4 drafts · add_text / add_image clean pasted text & append; download image + OCR ( anthropic_vision_ocr → groq_vision_ocr ) stored as ocr_text; draft persisted per sender_open_id Lark · Claude/Groq 
+ 5 drafts · _build_preview_from_draft button or ~6s auto-timer: build impact, then in parallel support.build_support_request (Sheets) + overview_ai.overview_issue_and_zh_bilingual Sheets · Claude/Groq 
+ 6 drafts · _save_preview render bilingual markdown ( build_bilingual_overview_md ), persist the preview row — 
+ 7 drafts · post_or_patch_preview_card post/PATCH the preview card (Send / Edit / Generate again / Cancel) to the operator DM Lark IM 
+ 8 handlers · handle_lark_card_action card.action.trigger dispatch; Edit/Generate re-PATCH; send_preview is the terminal path — 
+ 9 drafts · try_claim_overview_send atomic send-claim lock (already_sent / in_progress) so double-taps & a slow forwarder can't post twice; validate all fields present — 
+ 10 config · resolve_overview_send_routing returns (primary_dest, broadcast_dest, use_forwarder) — forwarder only if enabled + URL + a broadcast oc_ mapped — 
+ 11 lark_client · post_card_to_chat post the blue overview card to primary_dest; record the group post id for later in-place edits; confirm in the DM Lark IM 
+ 12 overview_forwarder · post_overview_via_forwarder (if use_forwarder) HTTP POST {forwarder}/post-overview with md + card + broadcast_dest; link the broadcast message_id forwarder HTTP 
+ 13 forwarder.py · post_overview separate service: Bearer auth, its own tenant token for the Overview app, posts the card under that app; falls back to a custom-bot webhook (text only) if no app creds Lark (2nd app) 
+ 14 bitable_adjustments · maybe_post…after_overview post deploy + ops cards (unless already posted on declare); optional detection fan-out; clear draft/preview, release the DM slot → next queued incident Lark Bitable/IM 
+ B bitable_adjustments · …on_p0_declare parallel path: on P0 declare, read deploy + ops Bitable tables ( list_bitable_records , 48h window), build paged cards, post page 1 + thread the rest — deduped per session Lark Bitable/IM 
+ 
+ 
+ 
+
+ 
+
+ 
+ 
+ 
+ 
+ Connected scripts
+
+ 
+ p0_logic/handlers.py handle_dm_generate_overview , card-action dispatch, send_preview .
+
+ features/overview/drafts.py draft accrual, preview build, send-claim lock, group post/edit.
+
+ features/overview/overview_ai.py one-shot bilingual issue + zh impact.
+
+ features/overview/overview_forwarder.py HTTP client to the forwarder microservice.
+
+ features/overview/bitable_adjustments.py deploy/ops card fetch + post, per-session dedupe.
+
+ features/overview/deployment_card_builder.py paged deploy/ops card JSON.
+
+ lark-forwarder/forwarder.py separate FastAPI + Overview Lark app — /post-overview, /patch, /recall.
+
+ p0_logic/cards.py green instruction · preview · overview · bilingual md.
+
+ p0_logic/lark_client.py list_bitable_records , image OCR fetch, card post/patch.
+
+ p0_logic/config.py resolve_overview_send_routing , standalone-tag + forwarder + bitable getters.
+
+ 
+
+ 
+
+ 
+ External dependencies
+
+ 
+ Dependency Used for 
+ 
+ Lark IM im/v1/messages send/patch/recall/resources/images (DM + group cards) 
+ Lark Sheets support-team map in the preview build 
+ Lark Bitable bitable/v1/apps/.../records — deploy + ops rows 
+ Anthropic (Claude) image OCR + bilingual overview one-shot (primary) 
+ Groq OCR + overview fallback 
+ lark-forwarder separate FastAPI + Overview app token → broadcast re-post 
+ 
+ 
+ 
+
+ 
+ Lark permissions (scopes)
+
+ 
+ Scope Token Used for 
+ 
+ im:message · im:message:send_as_bot bot tenant DM cards + group overview card 
+ im:message:update · im:message:recall bot tenant patch preview in place · cancel / recall 
+ im:resource bot tenant download DM screenshots for OCR 
+ sheets:spreadsheet:readonly bot tenant support-team map 
+ bitable:app:readonly bot tenant deploy + ops rows 
+ contact:user.base:readonly bot tenant name lookups 
+ 
+ 
+ The forwarder is a separate app — it needs its own im:message scopes + membership in the broadcast group.
+
+ 
+
+ 
+
+ 
+
+ 
+ 
+ 
+ Gotchas learned the hard way
+
+ The forwarder is a second Lark app. It keeps its own token cache and must be added to the broadcast group. With no app creds it degrades to a custom-bot webhook that posts text only and returns no message_id — so broadcast edit/recall silently no-op.
+
+ try_claim_overview_send is the only double-post guard. Under Lark's double-delivery + a double-tap, this atomic lock + immediately recording the group post id is what stops a re-post while a slow forwarder/bitable finishes.
+
+ Bitable cards can fire twice conceptually. On P0 declare AND after overview send — deduped per session ( _session_bitable_already_posted ). A partial deploy/ops post is deliberately NOT marked complete so the after-overview path retries.
+
+ Draft/preview state is per operator, on disk. Card buttons carry the oc_ scope in their value so a different replica can rebuild the preview — multi-replica deployments rely on this, not shared memory.
+
+ Orphaned drafts get retargeted. If a draft's incident session ended, it's re-pointed to the standalone source so the operator isn't told "meeting ended" while also being told to use Build overview.
+
+ 
+
+ 
+
+ Source of truth: features/overview/drafts.py + bitable_adjustments.py . · Forwarder: lark-forwarder/forwarder.py (separate service). · Deploy: git pull + systemctl restart lark-ops-ai .
+
+ 
+ 
+ LARK-OPS-AI · FEATURE DOCS
+
+ Issue Watch — major-P0 auto-detection
+
+ Watches in-group chatter that isn't an explicit declare, classifies each message with AI, accumulates reports over a time window, and — when thresholds are crossed — DMs + buzzes duty with a red alert card. Detection only alerts; the meeting, reply, reaction, and ring happen only after a human clicks Declare as P0 .
+
+ 
+ Flow chart 
+ Steps 
+ Scripts & thresholds 
+ Gotchas 
+ 
+
+ 
+ 
+ in-group message (not a declare)
+
+ → try_handle_issue_watch · gated by P0_ISSUE_WATCH_ENABLED 
+
+ skip noise + 30s dedupe 
+
+ issue_watch_ai · classify_issue_watch_message
+
+ maintenance guard → Claude → Groq → keyword fallback
+
+ is_incident_signal? 
+
+ append report · count unique reporters
+
+ per issue_fingerprint within WINDOW_MIN (60m)
+
+ threshold? 
+
+ _issue_watch_meets_alert_threshold
+
+ players ≥ N OR reporters ≥ N OR (high-conf AND ≥ solo-min)
+
+ pass + not in cooldown 
+
+ alert card → DM duty + buzz (加急)
+
+ red "🚨 Major P0 Detection" → P0_DM_INSTRUCTION_OPEN_IDS · Declare / Not now buttons
+
+ human clicks Declare as P0 
+
+ issue_watch_declare · handle_declare_p0
+
+ thread reply + OnIt reaction → session.start_p0 → ring + check persons + auto-overview
+
+ Detection does not reply in-group, react, create a meeting, or ring — those are all downstream of the human Declare as P0 click.
+
+ 
+
+ A missing-IDs report (e.g. "players can't log in", no IDs) is held up to ID_WAIT_SEC (40s) for a follow-up Account/ID bubble to merge; if IDs arrive first they win and the deferred timer is cancelled.
+
+ 
+
+ 
+ 
+ Ordered flow — every gate, its script, and external calls
+
+ 
+ # Script · function What happens External 
+ 
+ 1 lark_logic · process_message for a detection group, a non-declare message → try_handle_issue_watch (footer-stripped text, sender, message_id, create_time) — 
+ 2 issue_watch · try_handle_issue_watch early-out if disabled; if sender is duty + @mentions people (+ ring on), record duty mentions for VC ring — 
+ 3 issue_watch · _try_player_id_followup if message is mostly player IDs, merge into the most-recent report for chat+sender (≤600s) → emit merged alert, short-circuit — 
+ 4 issue_watch · _should_skip_noise drop maintenance/test text, too-short text, pure numbers, and the bot's own echoes — 
+ 5 issue_watch · _try_consume…dedupe drop duplicate webhook re-deliveries — key chat:sender:create_time:text, 30s TTL — 
+ 6 issue_watch_ai · classify_issue_watch_message maintenance guard first; then Claude → Groq (per provider); on failure regex _keyword_classify ; returns is_signal, confidence, fingerprint, players Claude / Groq 
+ 7 issue_watch · _prune_store + append prune reports older than WINDOW_MIN, append this report, count unique sender open_ids for the same fingerprint — 
+ 8 _issue_watch_meets_alert_threshold players ≥ MIN_AFFECTED_PLAYERS OR reporters ≥ MIN_REPORTS OR (conf ≥ MIN_CONFIDENCE AND reporters ≥ MIN_SOLO_REPORTERS) — 
+ 9 _already_alerted + _cooldown_active skip if this message already alerted; skip if per chat:category:concern cooldown active; else set cooldown (COOLDOWN_MIN) — 
+ 10 _schedule_deferred_issue_watch_alert if report mentions players but 0 IDs → wait ID_WAIT_SEC (40s) for a follow-up bubble before firing — 
+ 11 _send_issue_watch_alert_card store alert snapshot (auto-overview); build red alert card (+ Declare / Not now buttons) — 
+ 12 _send_dm_alerts DM the card to each P0_DM_INSTRUCTION_OPEN_IDS ; if buzz on, Lark 加急 (app/phone/sms); mark alerted Lark IM + 加急 
+ D issue_watch_declare · handle_declare_p0 (human clicks Declare) thread reply + reaction → session.start_p0 (VC + ring) → invite check persons → push suggested overview DM Lark · Groq 
+ 
+ 
+ 
+
+ 
+
+ 
+ 
+ 
+ Connected scripts
+
+ 
+ features/issue_watch/issue_watch.py the window store, noise/dedupe/threshold gates, alert send.
+
+ features/issue_watch/issue_watch_ai.py Claude/Groq classify + keyword fallback + maintenance/negation guards.
+
+ features/issue_watch/issue_watch_overview.py alert snapshot cache → suggested auto-overview.
+
+ features/issue_watch/issue_watch_declare.py the Declare-as-P0 button → reply/reaction/start_p0/ring.
+
+ lark_logic.py feeds non-declare group messages into the watcher.
+
+ p0_logic/cards.py build_issue_watch_alert_card (red, with buttons).
+
+ p0_logic/config.py all P0_ISSUE_WATCH_* threshold + toggle getters.
+
+ p0_logic/handlers.py card-action route for the declare/dismiss buttons.
+
+ 
+
+ 
+
+ 
+ Thresholds & toggles (defaults)
+
+ 
+ Env Default Meaning 
+ 
+ _MIN_CONFIDENCE 0.88 AI confidence for the solo path 
+ _MIN_REPORTS 4 unique reporters to alert on volume 
+ _MIN_SOLO_REPORTERS 2 min reporters even at high confidence 
+ _MIN_AFFECTED_PLAYERS 3 player IDs → "widespread" 
+ _WINDOW_MIN 60 report-accumulation window 
+ _COOLDOWN_MIN 20 per chat:category re-alert cooldown 
+ _ID_WAIT_SEC 40 wait for follow-up player IDs 
+ _ENABLED / _AI_PROVIDER / _BUZZ_ENABLED — master toggle · claude/groq · 加급 
+ 
+ 
+ 
+
+ 
+ Lark permissions (scopes)
+
+ 
+ Scope Token Used for 
+ 
+ im:message.group_msg:readonly · .group_at_msg:readonly bot tenant read the group chatter it watches 
+ im:message:send_as_bot bot tenant DM the alert card 
+ im:message.urgent (+ :phone :sms ) bot tenant the 加急 buzz 
+ im:message.reactions:write_only bot tenant the OnIt reaction on Declare 
+ contact:user.base:readonly bot tenant name lookups 
+ 
+ 
+ The AI classify step is an external HTTP call (Anthropic / Groq) — not a Lark scope.
+
+ 
+
+ 
+
+ 
+
+ 
+ 
+ Gotchas learned the hard way
+
+ Solo reports rarely page alone. MIN_SOLO_REPORTERS=2 — one high-confidence message won't alert unless a 2nd unique reporter hits the same fingerprint in the 60m window, or the player count is widespread. A named 1–2 players actively blocks the solo path.
+
+ Two dedupe/cooldown layers. (a) 30s webhook re-delivery dedupe; (b) per chat:category:concern cooldown (20m). Same issue re-reported in the window is silently suppressed — the usual "why didn't it fire again."
+
+ No recipients = looks dead. Empty P0_DM_INSTRUCTION_OPEN_IDS → classification still runs but the alert DM sends to nobody (logged as a warning).
+
+ Maintenance guard runs first. Anything about scheduled/under/back-from maintenance is dropped before the LLM ever sees it; a negation guard also suppresses "working fine / resolved / withdrew without issue."
+
+ Detection ≠ action (by design). Auto-detection only DMs + buzzes duty. The in-group reply, OnIt reaction, VC meeting, ring, check-person invite, and auto-overview are all downstream of a human clicking Declare as P0 .
+
+ 
+
+ 
+
+ Source of truth: features/issue_watch/issue_watch.py . · Detection is DM+buzz only; the meeting is a human decision. · Deploy: git pull + systemctl restart lark-ops-ai .
+
+ 
+ 
+ LARK-OPS-AI · FEATURE DOCS
+
+ VC Ring — paging on-call into the live P0 meeting
+
+ Someone types @bot /c @name (or /m , /fe , /srebac …) in an incident group during an active P0 meeting. The bot resolves who to page, then invites them into the VC using a fixed inviter's OAuth. Here's the flow, top to bottom.
+
+ 
+ Flow chart 
+ Commands 
+ Scripts & sheets 
+ Gotchas 
+ 
+
+ 
+ 
+ 
+ Lark Cloud / result 
+ your scripts 
+ external — Lark Sheets / VC API 
+ 
+
+ 
+ 
+
+ 
+ On P0 declare · session._send_dm_ring_guide_card
+
+ DM the duty the "P1/P0 Invite Commands" guide card ( build_ring_commands_guide_card ) so they know what to type · gated by P0_DM_RING_GUIDE_ENABLED 
+
+ 
+
+ duty reads it, types a command in the group 
+
+ 
+ LARK / FEISHU CLOUD
+
+ pushes im.message.receive_v1 to your domain
+
+ 
+
+ HTTPS · TLS 443 
+
+ 
+ main.py · POST /lark/webhook
+
+ nginx → uvicorn · returns 200 fast, heavy work in background
+
+ 
+
+ 
+
+ 
+ lark_logic.py · process_message
+
+ _parse_mixed_commands — a leading slash is required
+
+ 
+
+ which command? 
+
+ 
+ ① Resolve today's duty NAME · vc_ring._resolve_ring
+
+ each command reads its own sheet via duty_roster.py / sre_game.py — full map in the table below
+
+ 
+
+ duty NAME(s) 
+
+ 
+ ② duty_directory.py · NAME → open_id
+
+ Real names alias (shortcut → real name) → OpenID tab (real name → open_id ) · or email → batch_get_id
+
+ 
+
+ open_ids · /c and /m·/e skip step ② 
+
+ 
+ vc_ring.py · invite / force_reinvite
+
+ /c & escalations force-reinvite (bypass dedup)
+
+ 
+
+ 
+
+ 
+ Lark VC API
+
+ PATCH /vc/v1/meetings/invite — people are rung into the VC
+
+ 
+
+ then 
+
+ 
+ cards.py · build_ring_status_card
+
+ one consolidated "Calling today's duty…" card, posted in the thread
+
+ 
+
+ 
+ ⚙️ The invite depends on two things: the inviter's OAuth token ( vc_user_oauth.py ) and the inviter having joined the VC — Lark only lets a participant invite others, so until then the rings queue.
+ 
+
+ 
+
+ 
+
+ Two-step resolve: step ① finds the duty name(s) from the right sheet, step ② maps each name → open_id . Example — /sfpms : the SRE Handler tab lists who covers FPMS; that shortcut name is turned into the real name by the Real-names alias, then into an open_id by the OpenID tab. /c and /m·/e already carry open_ids, so they skip step ②.
+
+ 
+ Step ① in detail — which script & which sheet each command reads
+
+ 
+ Command Script (parser) Sheet · tab (env token) → produces 
+ 
+ /c @tag vc_ring.py — the message @mentions open_ids directly 
+ /m · /e vc_ring.py — env lists (MAJOR_CHECK / RING_ESCALATION) open_ids directly 
+ /fe duty_roster.py · parse_frontend_duty FE roster · "Latest Duty List" DUTY_ROSTER_FE today's FE name 
+ /fpms duty_roster.py · parse_fpms_duty FPMS roster DUTY_ROSTER_FPMS today's FPMS name 
+ /pms duty_roster.py · parse_pms_duty PMS roster DUTY_ROSTER_PMS this week's level 
+ /cpms duty_roster.py · parse_cpms_duty CPMS monthly tab DUTY_ROSTER_CPMS today's CPMS name 
+ /scpms /sfpms /sfe /spms duty_directory.py · get_sre_team_person_names SRE Handler tab (Name│Handler) DUTY_DIRECTORY_SRE_SHEET_ID SRE covering that team 
+ /dba duty_roster.py · parse_dba_shift_on_duty Shift · "FINAL OSE & QA MERGE" → DBA section DUTY_SHIFT on-shift DBA 
+ /sosm duty_roster.py · parse_liveslot_shift_on_duty Shift · Liveslot section DUTY_SHIFT on-shift Liveslot SRE 
+ /srebac … sre_game.py · parse_sre_game_contacts Shift · SRE Game section DUTY_SHIFT game's 1st contact 
+ /segame <g> sre_game.py · parse_egame_contacts Shift · EGAME section DUTY_SHIFT e-game contact 
+ /po<game> sre_game.py · parse_po_game_managers "Game Issue Emergency Contact" DUTY_GAME_ISSUE 1st product manager 
+ 
+ 
+ Every sheet-based row then passes its NAME through step ② — duty_directory.py : Real names alias tab (shortcut → real name) → OpenID tab (real name → open_id ), or the email column → batch_get_id . All four SRE commands share the one SRE Handler tab ; only the Handler value (CPMS / FPMS / FE / PMS) differs.
+
+ 
+
+ 
+
+ 
+ 
+ 
+ Command → who gets rung → source
+
+ 
+ Command Who Source 
+ 
+ /c @Name… the tagged people message @mentions (always re-fires) 
+ /m major check persons + DBA + SRE P0_MAJOR_CHECK_PERSON_IDS + P0_MAJOR_ALSO_RING_COMMANDS 
+ /e escalation contacts P0_VC_RING_ESCALATION_OPEN_IDS 
+ /fe /fpms /pms /cpms today's team duty (1st contact) team roster sheet → directory 
+ /scpms /sfpms /sfe /spms SRE handler on duty SRE handler tab (+ on-shift filter) → directory 
+ /dba /sosm DBA / Liveslot SRE on shift shift sheet section → directory 
+ /srebac … /segame <g> 1st game contact (then /c for rest) shift sheet SRE Game / EGAME → directory 
+ /po<game> 1st product manager (then /c ) Game Issue Emergency Contact sheet → directory 
+ 
+ 
+ 
+
+ Duty learns this list from the "P1/P0 Invite Commands" guide card DM'd to them on P0 declare ( _send_dm_ring_guide_card → build_ring_commands_guide_card , gated by P0_DM_RING_GUIDE_ENABLED ). Multiple commands combine in one message ( /cpms fpms sfpms fe ) → one consolidated card. Escalations ring the 1st contact and open a thread where /c @name reaches the rest — there is no /n or /r .
+
+ 
+
+ 
+ 
+ 
+ 
+ Connected scripts
+
+ 
+ main.py Webhook + OAuth endpoints; translates VC join/leave events into ring hooks.
+
+ lark_logic.py Routing brain — _parse_mixed_commands classifies ring vs game commands.
+
+ features/recording/vc_ring.py The core: resolve targets, invite/force-reinvite, join-watch, status card.
+
+ features/recording/duty_roster.py Pure parsers for roster + shift sheets → today's duty NAMES.
+
+ features/recording/duty_directory.py NAME → open_id (alias tab first, email fallback).
+
+ features/recording/sre_game.py Escalations: /srebac , /po , /segame — ring 1st, /c for rest.
+
+ features/recording/vc_user_oauth.py Per-inviter OAuth token store on disk; auto-refresh.
+
+ p0_logic/lark_client.py invite_users_to_vc_meeting + Sheets reads.
+
+ p0_logic/cards.py build_ring_status_card — the consolidated reply.
+
+ p0_logic/config.py Every env getter (inviter, lists, sheet tokens, toggles).
+
+ 
+
+ 
+
+ 
+ External sheets (read live)
+
+ 
+ Sheet Env token Feeds 
+ 
+ Directory — Name│open_id│email + alias DUTY_DIRECTORY_SHEET_TOKEN every ring — name→open_id 
+ Team rosters (FE/FPMS/PMS/CPMS) DUTY_ROSTER_*_SHEET_TOKEN /fe /fpms /pms /cpms 
+ Shift sheet (one file, many sections) DUTY_SHIFT_SHEET_TOKEN /dba /sosm /scpms… /srebac /segame 
+ Game Issue Emergency Contact DUTY_GAME_ISSUE_SHEET_TOKEN /po<game> 
+ 
+ 
+ 
+
+ 
+ Lark permissions (scopes)
+
+ 
+ Scope Token Used for 
+ 
+ vc:meeting user OAuth the actual invite — PATCH /vc/v1/meetings/{id}/invite 
+ offline_access user OAuth refresh token → inviter authorizes once 
+ im:message · im:message:send_as_bot bot tenant post the ring status card + threaded reply 
+ sheets:spreadsheet:readonly bot tenant read directory / roster / shift / game-issue sheets 
+ contact:user.base:readonly · contact:contact.base:readonly bot tenant name lookups + email → open_id ( batch_get_id ) 
+ im:chat:readonly · im:chat.members:read bot tenant list_chat_members when minting prod-app open_ids 
+ 
+ 
+ The invite runs on the inviter's user token (OAuth) — vc:meeting . Everything else (sheets, cards) runs on the bot tenant token . Full app scope list: docs/IT_LARK_DEV_APP_CHECKLIST.md .
+
+ 
+
+ 
+
+ 
+
+ 
+ 
+ 
+ Gotchas learned the hard way
+
+ 
+ 
+ The inviter must be IN the VC. Lark only lets a meeting participant invite others. The ring fires when the fixed inviter ( P0_VC_RING_INVITER_OPEN_ID ) joins the VC — until then, invites queue.
+
+ 
+
+ 
+ 
+ open_ids are per-app (error 99992361). The same person has a different open_id under each Lark app. A directory minted for the dev app fails on prod. Fix: fill the email column (app-independent) or re-mint prod-app open_ids.
+
+ 
+
+ 
+ 
+ /c force re-invites. The normal path dedupes and would silently no-op a re-ring of someone already targeted this session (yet still say "ringing"). Direct /c and escalation /c bypass the dedup so a manual re-ring always re-fires.
+
+ 
+
+ 
+ 
+ OAuth is per-server + per-app. Authorizing on dev ( testdev.mybot.ink ) does not carry to prod ( mybot.ink ) — different app, different token store. The inviter authorizes once on each server.
+
+ 
+
+ 
+ 
+ Leading slash required. An @bot mention alone no longer triggers a ring. /c is the one exception that still wants the bot tagged so the @mentions are unambiguously the targets.
+
+ 
+
+ 
+
+ 
+
+ 
+ Master gate: P0_VC_RING_ENABLED=1 , an active P0 meeting, and the fixed inviter OAuth-authorized & in the VC. · Source of truth: features/recording/vc_ring.py . · Deploy: git pull + systemctl restart lark-ops-ai .
+ 
+
+ 
+ 
+ LARK-OPS-AI · FEATURE DOCS
+
+ Grafana screenshot — capture & post the dashboard
+
+ Captures the metrics dashboard and posts it to the incident chat. Two capture engines behind one switch: the server-side Render API (a reliable PNG) or headless Playwright Chromium. Triggered on P0 declare, on a repeat interval, or by an on-demand chat request.
+
+ 
+ Flow chart 
+ Steps 
+ Scripts & env 
+ Gotchas 
+ 
+
+ 
+ 
+ Trigger
+
+ P0 auto-capture · interval repeat · on-demand chat request
+
+ parse range (regex + optional AI) 
+
+ graph_screenshot_request · try_handle…
+
+ "capturing…" text + QUEUED reaction → schedule capture
+
+ capture thread + watchdog 
+
+ _capture_png_payloads · PATH SWITCH
+
+ P0_GRAPH_SCREENSHOT_USE_RENDER_API 
+
+ 
+
+ two capture engines
+
+ 
+ =1 Render API server PNG · basic auth · bare &kiosk 
+
+ =0 Playwright Chromium · persistent profile · kiosk enforce · panel-ready waits 
+
+ 
+
+ 
+
+ autocrop + split into 2 bands 
+
+ upload_image + post_image_to_chat
+
+ caption + 2 image messages · DONE / FAILED reaction
+
+ A wall-clock watchdog force-kills Chromium on timeout and posts a "capture failed" notice rather than wedging. There is no post-capture AI/OCR of the image.
+
+ 
+
+ The AI here only classifies the request text (intent + time range like 30m/1h/6h ) — it never reads the captured image. The Render-API path degrades to Playwright on failure unless _RENDER_API_STRICT=1 .
+
+ 
+
+ 
+ 
+ Ordered flow — every step, its script, and external calls
+
+ 
+ # Script · function What happens External 
+ 
+ 1 lark_logic / session.start_p0 on-demand: a chat message → try_handle_graph_screenshot_request ; auto: P0 declare → schedule_p0_graph_screenshot (+ arms interval timer) Lark 
+ 2 graph_screenshot_request · resolve_graph_screenshot_range_key allowlist gate; regex intent/range parse; ambiguous → AI classify optional Claude/Groq 
+ 3 graph_screenshot_request · try_handle… post "On it — capturing…" text + QUEUED reaction → schedule_on_demand_graph_screenshot Lark text + reaction 
+ 4 graph_screenshot · schedule_… if a capture is busy → enqueue & return "queued"; else spawn a daemon capture thread — 
+ 5 graph_screenshot · _capture_and_post_ranges_thread_body claim the busy-lock; arm the wall-clock watchdog (force-kills Chromium on timeout) — 
+ 6 graph_screenshot · _capture_png_payloads PATH SWITCH on USE_RENDER_API — 
+ 6a _capture_via_grafana_render_api Render path: derive /render/d/… + bare &kiosk ; requests.get(url, auth=(USER,PASS)) ; validate PNG; autocrop + split into 2 bands Grafana Render API 
+ 6b _browser_pool_acquire → _load_grafana_dashboard… Playwright path: reuse pooled Chromium or cold-launch persistent profile; page.goto(wait_until=load) ; auto-login if redirected; wait panels ready Chromium · Grafana 
+ 7 _prepare_grafana_dashboard_for_capture enforce kiosk (re-goto kiosk URL, collapse the left dock) when the sidebar leaks; apply zoom Grafana page 
+ 8 _snap (+ blank-viewport fallback) capture per mode (viewport top+bottom / full-doc / clip); split into ~2 PNG bands; blank-heuristics trigger a retry — 
+ 9 post_p0_graph_screenshots_to_chat build the caption, drop uniformly-blank parts, then per part upload_image_bytes + post_image_to_chat Lark image + IM 
+ 10 _capture_and_post success → DONE reaction; empty/blank → failure notice + FAILED reaction; release busy-lock, drain the queue Lark 
+ 
+ 
+ 
+
+ 
+
+ 
+ 
+ 
+ Connected scripts
+
+ 
+ features/screenshot/graph_screenshot.py the capture engine: both paths, browser pool, snap, post.
+
+ features/screenshot/graph_screenshot_request.py on-demand parse, allowlist, "capturing" + reactions.
+
+ features/screenshot/graph_screenshot_ai.py classifies the request text (intent + range) — not the image.
+
+ scripts/grafana_playwright_login_once.py seed the persistent Grafana login profile once.
+
+ lark_logic.py / session.py the on-demand + auto/interval trigger call sites.
+
+ p0_logic/config.py all P0_GRAPH_SCREENSHOT_* getters (incl. the render switch).
+
+ 
+
+ 
+
+ 
+ Key env & deps
+
+ 
+ Group Env 
+ 
+ Path switch P0_GRAPH_SCREENSHOT_USE_RENDER_API · _RENDER_API_STRICT 
+ Enable / target _ENABLED · _ON_DEMAND · _URL · _TARGET_CHAT_ID · _INTERVAL_MIN 
+ Timing / watchdog _GOTO_WAIT_UNTIL=load · _PANEL_READY_TIMEOUT_MS · _ON_DEMAND_MAX_SEC 
+ Render / kiosk _RENDER_HEIGHT · _KIOSK · _VIEWPORT_ONLY · _ZOOM_PERCENT 
+ Auth / session _USERNAME · _PASSWORD · _PLAYWRIGHT_USER_DATA_DIR 
+ External Grafana Render API / grafana-image-renderer · Chromium (Playwright) · Pillow · Lark image upload 
+ 
+ 
+ 
+
+ 
+ Lark permissions (scopes)
+
+ 
+ Scope Token Used for 
+ 
+ im:resource bot tenant upload the captured PNG(s) 
+ im:message:send_as_bot bot tenant post the caption + image messages 
+ im:message.reactions:write_only bot tenant queued / done / failed reactions 
+ 
+ 
+ Grafana itself is not a Lark scope — the Render API + Playwright login use basic auth ( _USERNAME / _PASSWORD ).
+
+ 
+
+ 
+
+ 
+
+ 
+ 
+ Gotchas learned the hard way
+
+ Grafana 11 removed kiosk=tv → sidebar leak. The old value left the nav visible; both paths now append a bare &kiosk , and the Playwright path force-re-navigates the kiosk URL + collapses the dock when it detects a leak. If the capture still shows the full UI, this is the switch to check.
+
+ networkidle hangs Grafana. Long-poll/WebSocket streams mean it may never fire; default is wait_until=load + explicit grid/panel-ready waits, and a wall-clock watchdog that force-kills Chromium and posts a failure rather than wedging.
+
+ Blank/black captures. Headless-shell can't composite uPlot/canvas panels; mitigations are channel=chromium new-headless + SwiftShader, blank-detection that drops parts / retries viewport-only. The Render API sidesteps this entirely (server-side PNG).
+
+ Stale login reads as a hang. A redirect to the Grafana login page → blank capture; the code auto-logs-in and, on failure, points at grafana_playwright_login_once.py . The persistent profile is single-writer — stop the service before re-seeding.
+
+ 
+
+ 
+
+ Source of truth: features/screenshot/graph_screenshot.py . · Render API is the deployed path; Playwright is the fallback. · Deploy: git pull + systemctl restart lark-ops-ai .
+
+ 
+ 
+ LARK-OPS-AI · FEATURE DOCS
+
+ VC recording fan-out — share the meeting recording
+
+ When a VC cloud recording is ready, the bot resolves the playable URL, grants view (and optional edit) permission to the target chats/people, then posts a "recording ready" card — with a polling fallback for late or missing events.
+
+ 
+ Flow chart 
+ Steps 
+ Scripts & APIs 
+ Gotchas 
+ 
+
+ 
+ 
+ vc.meeting.recording_ready_v1
+
+ (+ poll fallback after meeting_ended / from end_p0_session)
+
+ 
+
+ fanout_recording_to_chats
+
+ load targets · topic-substring filter · dedupe by meeting_id
+
+ resolve URL 
+
+ _resolve_recording_url
+
+ event url or GET /vc/v1/meetings/{id}/recording · defer if not ready
+
+ grant permission (needs owner OAuth) 
+
+ grant view / edit
+
+ 
+ set_permission groups + users — separate PATCH calls 
+
+ tenant-wide optional whole-org view (type 3) 
+
+ Drive perm optional Minutes edit/full-access 
+
+ 
+
+ 
+
+ post 
+
+ post recording card → chats + users
+
+ blue "Meeting recording ready 会议录制可用" · mark done
+
+ Poll fallback retries at 15 / 30 / 60 / 120 / 180 / 300s (~11 min); the last attempt notifies with the meeting-ids even without a URL. Dedup is by meeting.id .
+
+ 
+
+ The card is posted to every VC_RECORDING_FANOUT_CHAT_IDS group and DM'd to each VC_RECORDING_FANOUT_USER_OPEN_IDS user — with view permission already granted so the link actually opens for them.
+
+ 
+
+ 
+ 
+ Ordered flow — every step, its script, and external calls
+
+ 
+ # Script · function What happens External 
+ 
+ 1 main.py · _process_lark_payload vc.meeting.recording_ready_v1 arrives, 200 fast → handle_vc_recording_ready_fanout Lark 
+ 2 vc_recording_fanout · handle_…ready_fanout pull topic / meeting_no / id + event url + duration → fanout_recording_to_chats — 
+ 3 fanout_recording_to_chats load target chats + users; if both empty → abort (feature off) — 
+ 4 fanout_recording_to_chats topic-substring filter (case-insensitive); mismatch → skip — 
+ 5 fanout_recording_to_chats dedupe: if meeting_id in _FANOUT_DONE → return (idempotent across double-delivery + poll) — 
+ 6 _resolve_recording_url use event url if usable, else GET /vc/v1/meetings/{id}/recording ; no URL & not forced → defer (retry on next poll) Lark VC 
+ 7a _duty_open_id_for_recording_permission resolve the meeting host (session trigger, else owner) → vc_user_oauth.get_user_access_token (set_permission needs a user token) — 
+ 7b grant_vc_recording_view_to_chat_groups PATCH …/recording/set_permission — groups (type 2) + users (type 1) as separate calls; optional tenant-wide (type 3); one retry with a fresh token Lark VC 
+ 7c grant_minutes_drive_collaborators (optional) extract /minutes/{token} → drive/v1/permissions/{token}/members POST/PUT per member; manage-ids forced to full_access Lark Drive 
+ 8 build_recording_available_card schema-2.0 blue card (topic, meeting_no/id, duration, URL) — 
+ 9 fanout_recording_to_chats post the card to each group + DM each user; optional plain-text meta line; on any 200 → add to _FANOUT_DONE Lark IM 
+ P schedule_recording_fanout_poll_after_meeting_end fallback poller: retries at 15/30/60/120/180/300s; last attempt force_notify (ids without URL); warns if meeting < 5s Lark VC/IM 
+ 
+ 
+ 
+
+ 
+
+ 
+ 
+ 
+ Connected scripts
+
+ 
+ features/recording/vc_recording_fanout.py the whole flow: resolve URL, grant permission, post, poll.
+
+ features/recording/vc_user_oauth.py the host's user token for set_permission (owner OAuth).
+
+ main.py dispatches recording_ready / meeting_ended events.
+
+ p0_logic/lark_client.py recording fetch · set_permission · Drive members · IM post.
+
+ p0_logic/cards.py build_recording_available_card + meta text.
+
+ p0_logic/config.py all VC_RECORDING_FANOUT_* getters.
+
+ 
+
+ 
+
+ 
+ Lark APIs & env
+
+ 
+ Purpose Endpoint / env 
+ 
+ Recording URL GET /vc/v1/meetings/{id}/recording 
+ Grant view PATCH …/recording/set_permission (needs vc:record ) 
+ Drive upgrade POST/PUT /drive/v1/permissions/{minutes}/members 
+ Targets VC_RECORDING_FANOUT_CHAT_IDS · _USER_OPEN_IDS 
+ Permission _SET_PERMISSION · _TENANT_WIDE_VIEW · _DRIVE_PERM · _MANAGE_OPEN_IDS 
+ Filter VC_RECORDING_FANOUT_TOPIC_SUBSTRING 
+ 
+ 
+ 
+
+ 
+ Lark permissions (scopes)
+
+ 
+ Scope Token Used for 
+ 
+ vc:record:readonly bot tenant fetch the recording URL 
+ vc:record user OAuth set_permission (grant view) — needs the owner's token 
+ docs:permission.member:create · :update user OAuth Minutes Drive edit / full-access upgrade 
+ drive:drive / drive:file bot tenant Drive permission members API 
+ im:message:send_as_bot bot tenant post the "recording ready" card 
+ 
+ 
+ set_permission needs a user token (the meeting owner's OAuth) — the tenant token returns 400 / 99991663.
+
+ 
+
+ 
+
+ 
+
+ 
+ 
+ Gotchas learned the hard way
+
+ set_permission needs the owner's user token, not the tenant token. Tenant token → HTTP 400 / 99991663. The duty host must have completed VC OAuth ( vc:record + offline_access ) or grants silently fail — the card still posts, but recipients can't open the file.
+
+ Bot must be in every fan-out group; and user vs group set_permission are separate PATCH calls — mixing them with user_id_type=open_id is a 400.
+
+ Topic-substring filter is a plain in match. An empty filter fans out ALL meetings; a mismatch silently skips (and skips the poller). Set it to something like Video meeting to scope.
+
+ Short meetings may have no recording. Lark omits files under ~5s; the poller warns and gives up after ~11 min. View-only by default — edit/full-access needs the Drive path and the duty user to own/manage the Minutes doc.
+
+ 
+
+ 
+
+ Source of truth: features/recording/vc_recording_fanout.py . · Grants need the host's VC OAuth. · Deploy: git pull + systemctl restart lark-ops-ai .
+
+ 
+ 
+ LARK-OPS-AI · FEATURE DOCS
+
+ Monitoring / log alerts — logs → Lark
+
+ Two flows into the monitoring chat: real-time ERROR log alerts via a root-logger handler, and a Claude-written wrap-up of a P0 session's WARNING+ logs when it ends. Diagnostics — log_id , Lark code, HTTP — are preserved verbatim.
+
+ 
+ Flow chart 
+ Steps 
+ Scripts & env 
+ Gotchas 
+ 
+
+ 
+ 
+ any module logs a record
+
+ root logger → LarkMonitoringLogHandler.emit (attached at startup)
+
+ two flows 
+
+ emit() branches
+
+ 
+ A · real-time level ≥ ERROR → alert now 
+
+ B · during P0 buffer WARNING+ for the wrap-up 
+
+ 
+
+ 
+
+ A 
+
+ post_log_alert → dedupe / cooldown
+
+ 120s window · red "🔴 Ops monitor · log ERROR" card
+
+ B · on P0 end/cancel 
+
+ summarize_session_logs
+
+ Claude prose (Anthropic) + verbatim details (log_id / code / HTTP)
+
+ 
+
+ post to P0_MONITORING_CHAT_IDS
+
+ wrap-up card, or "✅ no anomalies" when clean
+
+ Real-time flow (A) uses no AI. Only the session wrap-up (B) calls Claude — and falls back to plain anomaly counts if there's no key.
+
+ 
+
+ A side-flow mirrors duty warning DMs and Bitable-post failures into the same monitoring chat, each with its own dedupe key.
+
+ 
+
+ 
+ 
+ Both flows — every step, its script, and external calls
+
+ 
+ # Script · function What happens External 
+ 
+ 1 main.py · install_log_handler attach one LarkMonitoringLogHandler to the root logger at startup; level = min(monitoring, session) floor — 
+ 2 monitoring_notify · emit() skip uvicorn.access , own monitoring: posts, empty msgs, bitable-fail lines (anti-loop) — 
+ A3 emit() · ERROR gate real-time: if levelno < P0_MONITORING_LOG_MIN_LEVEL: return (WARNING drops here) — 
+ A4 post_log_alert build dedupe_key = log:{name}:{level}:{hash} ; build red card (logger + verbatim message) — 
+ A5 _should_send_dedupe cooldown check ( _ALERT_COOLDOWN_SEC , 120s); duplicate in window → drop — 
+ A6 post_card_to_chat post the red card to each P0_MONITORING_CHAT_IDS Lark IM 
+ B3 _capture_session_log_record during active P0: buffer WARNING+ to _SESSION_LOG_BUF ; optionally throw below-ERROR live cards Lark IM 
+ B4 session · end/cancel_p0_session on tear-down → summarize_session_logs with the session's start/end window — 
+ B5 _claude_summarize_session_logs de-dup lines → anthropic_chat_once (if key) for a 2–4 sentence summary that preserves log_id/code/HTTP Anthropic 
+ B6 summarize_session_logs assemble Summary + verbatim 🔎 Details; WARNING card, or ✅ "no anomalies" when clean → monitoring chat Lark IM 
+ 
+ 
+ 
+
+ 
+
+ 
+ 
+ 
+ Connected scripts
+
+ 
+ p0_logic/monitoring_notify.py the log handler, dedupe, real-time alert, session wrap-up.
+
+ main.py install_log_handler at startup.
+
+ features/session/session.py end/cancel → summarize_session_logs .
+
+ p0_logic/cards.py build_monitoring_log_card / duty card.
+
+ p0_logic/handlers.py post_duty_dm mirrors duty warnings.
+
+ p0_logic/config.py all P0_MONITORING_* / P0_SESSION_LOG_* getters.
+
+ 
+
+ 
+
+ 
+ Key env (defaults)
+
+ 
+ Env Default Meaning 
+ 
+ P0_MONITORING_CHAT_IDS — destination; empty = whole feature off 
+ P0_MONITORING_LOG_ALERTS on real-time flow A 
+ P0_MONITORING_LOG_MIN_LEVEL ERROR flow-A cutoff 
+ P0_MONITORING_ALERT_COOLDOWN_SEC 120 shared dedupe window 
+ P0_SESSION_LOG_SUMMARY_ENABLED off flow-B buffering + wrap-up 
+ P0_SESSION_LOG_MIN_LEVEL WARNING flow-B capture floor 
+ P0_SESSION_ERROR_TO_GROUP_ENABLED off live below-ERROR throw during P0 
+ 
+ 
+ 
+
+ 
+ Lark permissions (scopes)
+
+ 
+ Scope Token Used for 
+ 
+ im:message · im:message:send_as_bot bot tenant post alert + wrap-up cards to the monitoring chat 
+ 
+ 
+ Just one scope — the alerting is internal (root-logger handler); only the card post touches Lark. The Claude wrap-up is an external HTTP call, not a scope.
+
+ 
+
+ 
+
+ 
+
+ 
+ 
+ Gotchas learned the hard way
+
+ ERROR vs WARNING. Real-time alerts only fire ≥ P0_MONITORING_LOG_MIN_LEVEL (ERROR). Many real failures log at WARNING and won't alert in real time — they only surface via the P0 session capture ( P0_SESSION_LOG_MIN_LEVEL=WARNING ) when those session toggles are on.
+
+ Handler level vs emit gate. install_log_handler lowers the handler threshold to the session floor so WARNING records still reach emit() — but the ERROR gate in emit() still blocks them from the real-time alert; they're only buffered/thrown via the session path.
+
+ Shared 120s dedupe. Identical messages (same key) are suppressed across both flows via one map — prevents floods but can hide a repeating error mid-cooldown.
+
+ Anti-loop skips. The handler ignores uvicorn.access , its own monitoring: posts, and bitable-failure lines (dedicated path) — a post failure can't re-trigger itself. New alert paths must not emit WARNING+ from inside the post path.
+
+ 
+
+ 
+
+ Source of truth: p0_logic/monitoring_notify.py . · Real-time = ERROR only; the session wrap-up covers WARNING. · Deploy: git pull + systemctl restart lark-ops-ai .

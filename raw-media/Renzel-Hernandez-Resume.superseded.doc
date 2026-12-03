@@ -1,0 +1,186 @@
+<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+<head>
+<meta charset="utf-8">
+<title>Renzel Hernandez — Curriculum Vitae</title>
+<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]-->
+<style>
+@page { size: 8.5in 11in; margin: 0.7in 0.75in; }
+body { font-family: Calibri, "Segoe UI", Arial, sans-serif; font-size: 10.5pt; line-height: 1.42; color: #1a1a1a; }
+h1 { font-size: 24pt; margin: 0 0 2pt; letter-spacing: -0.5pt; color: #111111; }
+.role { font-size: 10pt; font-weight: bold; color: #0b6b63; margin: 0 0 6pt; letter-spacing: 0.4pt; text-transform: uppercase; }
+.contact { font-size: 9.5pt; color: #444444; margin: 0 0 10pt; }
+.rule { border-bottom: 1.5pt solid #111111; margin: 0 0 12pt; }
+h2 { font-size: 9.5pt; text-transform: uppercase; letter-spacing: 1.2pt; color: #5b6472; border-bottom: 0.75pt solid #cfd5dd; padding-bottom: 3pt; margin: 16pt 0 9pt; }
+h3 { font-size: 11.5pt; margin: 0 0 2pt; color: #111111; }
+.meta { font-size: 9pt; color: #5b6472; }
+.org { font-weight: bold; color: #333333; }
+p { margin: 0 0 6pt; }
+ul { margin: 3pt 0 8pt; padding-left: 16pt; }
+li { margin-bottom: 3pt; }
+td { vertical-align: top; padding: 0 0 12pt; }
+td.left { width: 1.5in; padding-right: 12pt; }
+.stack { font-size: 9pt; color: #5b6472; font-style: italic; }
+.award { font-size: 9pt; color: #0b6b63; font-weight: bold; }
+.skillkey { font-size: 9.5pt; font-weight: bold; color: #5b6472; }
+</style>
+</head>
+<body>
+
+<h1>Renzel Hernandez</h1>
+<p class="role">Senior Operation Support Engineer &middot; Infrastructure &amp; Automation</p>
+<p class="contact">
+(0929) 669 4545 &nbsp;&middot;&nbsp; hernandezrenzel07@gmail.com &nbsp;&middot;&nbsp;
+linkedin.com/in/renzel-hernandez-7a5567201 &nbsp;&middot;&nbsp; Pasig City, Philippines
+</p>
+<div class="rule"></div>
+
+<h2>Summary</h2>
+<p>Operations support engineer with seven years across infrastructure, monitoring and automation. I build
+the internal tooling an operations team runs on: incident-response bots, CI/CD pipelines driven from chat,
+and unattended end-to-end testing that fires off a monitoring alert. Comfortable owning a service from the
+Linux box up &mdash; cloud provisioning, nginx and TLS, DNS, observability, and the Python that ties them together.</p>
+
+<h2>Experience</h2>
+
+<table width="100%" cellpadding="0" cellspacing="0">
+<tr>
+  <td class="left"><span class="meta">May 2026 &ndash; Present<br><span class="org">SNSoft Inc</span></span></td>
+  <td>
+    <h3>Senior Operation Support Engineer</h3>
+    <ul>
+      <li>Design and ship the automation the operations team uses daily, from incident response to scheduled production testing.</li>
+      <li>Build production Python services with FastAPI, using Claude for classification, summarisation and screenshot OCR where deterministic rules fall short.</li>
+      <li>Migrate and configure production servers, owning deployment, service management and TLS.</li>
+      <li>Support level-1 engineers on live issues, and convert the recurring ones into tooling.</li>
+    </ul>
+  </td>
+</tr>
+<tr>
+  <td class="left"><span class="meta">Dec 2024 &ndash; May 2026<br><span class="org">SNSoft Inc</span></span></td>
+  <td>
+    <h3>Operation Support Engineer</h3>
+    <ul>
+      <li>Monitored production alerts across Grafana, Signoz, Cloudflare and Alibaba Cloud, triaging each to the owning team.</li>
+      <li>Built AWS operational tooling: EC2 provisioning for VPN and web servers, automated certificate renewal with Certbot, and alert delivery into Telegram and Slack.</li>
+      <li>Managed DNS records, nameserver changes and domain redirection; renewed certificates ahead of expiry.</li>
+      <li>Configured product video streams from backend to frontend, and ran maintenance windows including the setup process that prevents configuration anomalies.</li>
+      <li>Shipped version updates through Jenkins, verifying console output and confirming changes reached the intended environment.</li>
+      <li>Investigated customer-reported issues from application logs, and produced transaction discrepancy reports.</li>
+    </ul>
+  </td>
+</tr>
+<tr>
+  <td class="left"><span class="meta">Apr 2022 &ndash; Sep 2024<br><span class="org">TDH International</span></span></td>
+  <td>
+    <h3>Associate Infrastructure Support</h3>
+    <ul>
+      <li>Responded to monitoring alerts, recovered from infrastructure and software failures, and coordinated communication with affected teams.</li>
+      <li>Installed, built, maintained and documented production, staging, test and development systems.</li>
+      <li>Wrote scripts to automate recurring operational work &mdash; backups, security checks and scheduled jobs.</li>
+      <li>Analysed application behaviour through Elasticsearch and Kibana; managed back-office role authorisation by position.</li>
+      <li>Worked across Ubuntu, AWS, Kubernetes, Terraform and GitLab.</li>
+    </ul>
+    <p class="award">Best Employee &mdash; First Quarter 2024</p>
+  </td>
+</tr>
+<tr>
+  <td class="left"><span class="meta">Aug 2021 &ndash; Apr 2022<br><span class="org">Gorgeous Legend / GLBS</span></span></td>
+  <td>
+    <h3>Data Analyst</h3>
+    <p>Collected and validated sales, market and logistics data, then processed and presented it in the form the business needed to make decisions.</p>
+  </td>
+</tr>
+<tr>
+  <td class="left"><span class="meta">Feb 2021 &ndash; Jun 2021<br><span class="org">DEXIN 999</span></span></td>
+  <td>
+    <h3>Web Developer / SEO</h3>
+    <p>Fixed defects in existing sites and shipped enhancements to functionality and page speed; supported ongoing maintenance development.</p>
+  </td>
+</tr>
+<tr>
+  <td class="left"><span class="meta">Jun 2019 &ndash; Jun 2020<br><span class="org">BREN Inc.</span></span></td>
+  <td>
+    <h3>Payment Specialist</h3>
+    <p>Handled payment and accounts-payable operations &mdash; fund transfers, term deposits, remittance and reporting.</p>
+  </td>
+</tr>
+<tr>
+  <td class="left"><span class="meta">Oct 2018 &ndash; May 2019<br><span class="org">LRTA (Government)</span></span></td>
+  <td>
+    <h3>Computer / Machine Technician</h3>
+    <p>Troubleshot computer hardware and station equipment, keeping ticket vending machines and service gates in working condition across train stations.</p>
+  </td>
+</tr>
+</table>
+
+<h2>Selected Automation Projects</h2>
+
+<h3>Emergency Flow Automation</h3>
+<p>A Lark bot that automates the P0/P1 incident response workflow for the OSE/SRE team, replacing a manual SOP.
+It detects incident declarations in group chats using regex with a Claude fallback for ambiguous phrasing, opens a
+meeting with auto-recording, and builds an editable incident overview card including screenshot OCR and log summarisation.</p>
+<p class="stack">Python &middot; FastAPI &middot; Claude &middot; Alibaba Cloud ECS &middot; nginx &middot; systemd &middot; Jenkins</p>
+
+<h3>Lark&ndash;Jenkins Deployment Automation</h3>
+<p>A CI/CD control plane driven entirely from a group chat: it ships a tested commit from dev to production with a
+human approval gate in between, posting an interactive approval card when the pipeline pauses. Promotion is a merge
+rather than a force-push, so production-only commits survive, and messages are deduplicated so a redelivered chat
+event can never double-fire a deploy.</p>
+<p class="stack">Jenkins &middot; Groovy &middot; FastAPI &middot; WebSocket &middot; Claude &middot; MCP</p>
+
+<h3>Alert-Triggered Testing Automation</h3>
+<p>A monitoring alert that verifies itself. When a provider's traffic moves outside its expected range, Grafana fires a
+webhook that ends in a real browser logging in, exercising that provider, and reporting the result to chat &mdash;
+answering whether the provider is actually broken or the metric is lying. A PID lock prevents a second alert starting
+a competing run.</p>
+<p class="stack">Grafana &middot; Prometheus &middot; n8n &middot; Docker &middot; Tailscale &middot; Quart &middot; SeleniumBase</p>
+
+<h3>Hourly Web App Function Testing</h3>
+<p>Unattended end-to-end testing on a two-hour schedule, driving a real browser and a real Android device through login,
+deposit, withdrawal and support flows. The phone supplies the OTP and wallet payment over adb; both screens are mirrored
+into one recording, and results are written to the team's spreadsheet and posted to chat.</p>
+<p class="stack">SeleniumBase &middot; Playwright &middot; adb / Android &middot; scrcpy &middot; ffmpeg &middot; launchd</p>
+
+<h3>Encoder Streaming Monitor</h3>
+<p>Scheduled monitoring for live-streaming encoders across four production studios, recording each encoder's configuration
+to per-studio spreadsheets and posting a summary of what responded and what did not. Previously, configuration drift went
+unnoticed until a table had a visible streaming fault.</p>
+<p class="stack">Python &middot; cron &middot; systemd &middot; REST APIs &middot; Lark Sheets</p>
+
+<h3>AI Avatar Portfolio</h3>
+<p>A personal site whose chat answers questions about my work from a retrieval pipeline written by hand &mdash; local
+sentence embeddings, cosine ranking and history-aware query building, with no vector database and no framework.
+Deployed on Vercel with a primary and fallback model chain.</p>
+<p class="stack">Node.js &middot; Express &middot; RAG &middot; Transformers.js &middot; Claude &middot; Vercel</p>
+
+<h2>Skills</h2>
+<table width="100%" cellpadding="0" cellspacing="0">
+<tr><td class="left"><span class="skillkey">Cloud</span></td><td style="padding-bottom:6pt">AWS (EC2, Route 53), Alibaba Cloud, Linux (Ubuntu, CentOS), nginx, Docker, Kubernetes, Terraform</td></tr>
+<tr><td class="left"><span class="skillkey">Automation</span></td><td style="padding-bottom:6pt">Python, Bash, Jenkins, GitHub, GitLab, n8n, cron, systemd, launchd</td></tr>
+<tr><td class="left"><span class="skillkey">Observability</span></td><td style="padding-bottom:6pt">Grafana, Prometheus, Signoz, Cloudflare, Elasticsearch, Kibana</td></tr>
+<tr><td class="left"><span class="skillkey">AI / LLM</span></td><td style="padding-bottom:6pt">Claude, retrieval-augmented generation, MCP servers, agent tooling, prompt design</td></tr>
+<tr><td class="left"><span class="skillkey">Networking</span></td><td style="padding-bottom:6pt">DNS, SSL/TLS and Certbot, VPN (WireGuard, V2Ray), Tailscale, reverse proxying</td></tr>
+<tr><td class="left"><span class="skillkey">Test tooling</span></td><td style="padding-bottom:6pt">SeleniumBase, Playwright, adb / Android automation, ffmpeg</td></tr>
+</table>
+
+<h2>Education</h2>
+<table width="100%" cellpadding="0" cellspacing="0">
+<tr>
+  <td class="left"><span class="meta">2016 &ndash; 2018</span></td>
+  <td style="padding-bottom:8pt"><h3>St. Chamuel Institute of Technology</h3><p>Computer Science &mdash; graduate.</p></td>
+</tr>
+<tr>
+  <td class="left"><span class="meta">Jan &ndash; Mar 2018</span></td>
+  <td style="padding-bottom:8pt"><h3>QUINOA Software Development Services</h3><p>IT Assistant &mdash; on-the-job training, Cainta, Rizal.</p></td>
+</tr>
+<tr>
+  <td class="left"><span class="meta">2007 &ndash; 2011</span></td>
+  <td style="padding-bottom:8pt"><h3>Manggahan High School</h3></td>
+</tr>
+</table>
+
+<h2>Details</h2>
+<p>Filipino &middot; English and Tagalog &middot; References available on request</p>
+
+</body>
+</html>
