@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Avatar — Documentation</title>
+<style>
+  :root { --bg:#f6f7f9; --panel:#fff; --ink:#1c2330; --muted:#5d6878; --line:#d5dae2; --accent:#2f6fde; --code:#eef1f5; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#12151b; --panel:#1a1f28; --ink:#e7ebf2; --muted:#9aa5b5; --line:#343c4a; --accent:#7fa9f5; --code:#232a36; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:32px 20px 72px; background:var(--bg); color:var(--ink);
+    font:16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  main { max-width:820px; margin:0 auto; background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:32px 36px 40px; }
+  @media (max-width:600px) { main { padding:22px 18px 28px; } }
+  nav.top { max-width:820px; margin:0 auto 14px; font-size:14px; display:flex; gap:18px; }
+  a { color:var(--accent); }
+  h1 { margin:0 0 12px; font-size:30px; line-height:1.2; }
+  h2 { margin:40px 0 12px; padding-top:20px; border-top:1px solid var(--line); font-size:21px; }
+  h3 { margin:26px 0 8px; font-size:16.5px; }
+  p, li { max-width:70ch; }
+  li { margin:4px 0; }
+  code { font:13.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background:var(--code); padding:2px 5px; border-radius:4px; }
+  pre { background:var(--code); padding:14px 16px; border-radius:10px; overflow-x:auto; line-height:1.45; }
+  pre code { background:none; padding:0; }
+  .table-wrap { overflow-x:auto; margin:14px 0; }
+  table { border-collapse:collapse; width:100%; font-size:14.5px; }
+  th, td { text-align:left; vertical-align:top; padding:8px 12px; border-bottom:1px solid var(--line); }
+  th { color:var(--muted); font-weight:600; white-space:nowrap; }
+</style>
+</head>
+<body>
+<nav class="top"><a href="/">&larr; Back to the site</a><a href="/ai-avatar-flowchart.html">Flowchart</a></nav>
+<main>
+<h1>AI Avatar — Documentation</h1>
+<p>A personal profile website with a talking robot avatar. Visitors ask questions
+by typing or speaking, and the avatar answers out loud using only the facts in
+the profile and a small knowledge base of project write-ups.</p>
+<p>For a visual version of the flows described here, open
+<a href="/ai-avatar-flowchart.html">the flowchart</a>.</p>
+<h2 id="contents">Contents</h2>
+<ol>
+<li><a href="#what-it-does">What it does</a></li>
+<li><a href="#how-it-is-built">How it is built</a></li>
+<li><a href="#project-layout">Project layout</a></li>
+<li><a href="#running-it-locally">Running it locally</a></li>
+<li><a href="#environment-variables">Environment variables</a></li>
+<li><a href="#api">API</a></li>
+<li><a href="#what-happens-on-a-chat-turn">What happens on a chat turn</a></li>
+<li><a href="#the-rag-pipeline">The RAG pipeline</a></li>
+<li><a href="#the-frontend">The frontend</a></li>
+<li><a href="#adding-content">Adding content</a></li>
+<li><a href="#deploying">Deploying</a></li>
+<li><a href="#debugging-answers">Debugging answers</a></li>
+<li><a href="#limits">Limits</a></li>
+</ol>
+<h2 id="what-it-does">What it does</h2>
+<ul>
+<li>Shows a profile page: hero, expertise, work history and project cards.</li>
+<li>Opens a chat panel when the robot avatar is clicked.</li>
+<li>Answers questions about the person, grounded in the profile text and the
+project write-ups. If neither covers the question, it says so instead of
+guessing.</li>
+<li>Speaks every answer, and accepts spoken questions in browsers that support
+speech recognition (Chrome and Edge).</li>
+</ul>
+<h2 id="how-it-is-built">How it is built</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Technology</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Frontend</td>
+<td>Plain HTML, CSS and JavaScript. No framework, no build step.</td>
+</tr>
+<tr>
+<td>Backend</td>
+<td>One Express app (<code>server/server.js</code>).</td>
+</tr>
+<tr>
+<td>Answering model</td>
+<td>Claude first, Groq (<code>llama-3.3-70b-versatile</code>) as the fallback.</td>
+</tr>
+<tr>
+<td>Retrieval</td>
+<td>Local embeddings (<code>Xenova/all-MiniLM-L6-v2</code>, 384 dimensions) held in memory. No vector database.</td>
+</tr>
+<tr>
+<td>Voice out</td>
+<td>ElevenLabs if configured, otherwise the browser&#39;s <code>speechSynthesis</code>.</td>
+</tr>
+<tr>
+<td>Voice in</td>
+<td>The browser&#39;s <code>SpeechRecognition</code>.</td>
+</tr>
+<tr>
+<td>Hosting</td>
+<td>Vercel. <code>api/index.js</code> re-exports the same Express app.</td>
+</tr>
+</tbody></table></div>
+<p>The server stores nothing between requests. The profile lives in the visitor&#39;s
+<code>localStorage</code> and is sent with each question. The only state the server keeps
+is the embedding index, which is built once per process and held in memory.</p>
+<h2 id="project-layout">Project layout</h2>
+<pre><code>ai-avatar-app/
+├── api/index.js          Vercel entry point; re-exports server/server.js
+├── public/               The website (served as static files)
+│   ├── index.html        Page structure and the chat panel
+│   ├── app.js            Chat, voice, profile storage, project cards
+│   ├── robot.js          The avatar
+│   ├── waves.js          Hero background animation
+│   ├── style.css
+│   └── media/            Project videos and flow diagrams
+├── server/
+│   ├── server.js         Express app: /api/chat and /api/projects
+│   ├── rag.js            Load, split, embed, retrieve
+│   ├── rag-check.js      Test retrieval from the command line
+│   ├── scrape-url.js     Pull text from a webpage into the knowledge base
+│   └── data/
+│       ├── projects/     One file per project; shown as cards and retrievable
+│       └── knowledge/    Retrievable only; never displayed
+├── docs/                 This documentation
+└── vercel.json           Routes /api/* to the function and bundles server/data
+</code></pre>
+<h2 id="running-it-locally">Running it locally</h2>
+<pre><code class="language-bash">cd server
+npm install
+npm start            # http://localhost:3000
+</code></pre>
+<p>The same process serves the API and the website. Set at least one model key
+first (see below).</p>
+<p>The first start downloads the embedding model (about 23 MB) and embeds every
+chunk. The server logs <code>[RAG] index ready</code> when it can answer. Later starts
+reuse the cached model.</p>
+<p>There is no build, lint or test script. To check retrieval without a model key:</p>
+<pre><code class="language-bash">node server/rag-check.js &quot;how was it deployed?&quot;
+node server/rag-check.js          # runs a default set of questions
+</code></pre>
+<h2 id="environment-variables">Environment variables</h2>
+<p>Put these in a <code>.env</code> file or export them in the shell. Never commit <code>.env</code>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Needed</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>ANTHROPIC_API_KEY</code></td>
+<td>One model key is required</td>
+<td>Claude, with a Console API key.</td>
+</tr>
+<tr>
+<td><code>ANTHROPIC_AUTH_TOKEN</code></td>
+<td>Alternative to the key above</td>
+<td>Claude, with an OAuth token. Ignored if the API key is also set.</td>
+</tr>
+<tr>
+<td><code>ANTHROPIC_MODEL</code></td>
+<td>Optional</td>
+<td>Claude model id. Default <code>claude-opus-5</code>.</td>
+</tr>
+<tr>
+<td><code>GROQ_API_KEY</code></td>
+<td>One model key is required</td>
+<td>Groq, used when Claude is unavailable or fails.</td>
+</tr>
+<tr>
+<td><code>GROQ_MODEL</code></td>
+<td>Optional</td>
+<td>Groq model id. Default <code>llama-3.3-70b-versatile</code>.</td>
+</tr>
+<tr>
+<td><code>ELEVENLABS_API_KEY</code></td>
+<td>Optional</td>
+<td>Hosted voice. Both ElevenLabs values must be set to enable it.</td>
+</tr>
+<tr>
+<td><code>ELEVENLABS_VOICE_ID</code></td>
+<td>Optional</td>
+<td>The voice to use.</td>
+</tr>
+<tr>
+<td><code>ELEVENLABS_MODEL</code></td>
+<td>Optional</td>
+<td>Default <code>eleven_turbo_v2_5</code>.</td>
+</tr>
+<tr>
+<td><code>PORT</code></td>
+<td>Optional</td>
+<td>Local port. Default <code>3000</code>.</td>
+</tr>
+</tbody></table></div>
+<p>A missing key only disables that one provider. The site still loads, and the
+chat works as long as one model provider is configured.</p>
+<h2 id="api">API</h2>
+<h3><code>POST /api/chat</code></h3>
+<p>Request:</p>
+<pre><code class="language-json">{
+  &quot;profile&quot;: &quot;Name and facts about the person&quot;,
+  &quot;message&quot;: &quot;What projects has he built?&quot;,
+  &quot;history&quot;: [
+    { &quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;...&quot; },
+    { &quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: &quot;...&quot; }
+  ]
+}
+</code></pre>
+<p>Response:</p>
+<pre><code class="language-json">{ &quot;reply&quot;: &quot;Plain-text answer.&quot;, &quot;audio&quot;: &quot;data:audio/mpeg;base64,...&quot; }
+</code></pre>
+<p><code>audio</code> is present only when ElevenLabs is configured and responded in time.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Status</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>200</td>
+<td>Answered.</td>
+</tr>
+<tr>
+<td>400</td>
+<td><code>message</code> is missing, empty or longer than 2000 characters.</td>
+</tr>
+<tr>
+<td>502</td>
+<td>No model provider could produce an answer.</td>
+</tr>
+</tbody></table></div>
+<h3><code>GET /api/projects</code></h3>
+<p>Returns one entry per file in <code>server/data/projects/</code>:</p>
+<pre><code class="language-json">{ &quot;projects&quot;: [ { &quot;id&quot;: &quot;project-&lt;filename&gt;&quot;, &quot;title&quot;: &quot;...&quot;, &quot;text&quot;: &quot;...&quot; } ] }
+</code></pre>
+<p>The title comes from the file&#39;s first <code># heading</code>, or from the filename if
+there is none.</p>
+<h2 id="what-happens-on-a-chat-turn">What happens on a chat turn</h2>
+<ol>
+<li><strong>The browser sends</strong> the profile, the new message and the recent history.</li>
+<li><strong>The server validates</strong> the message and trims the history to the last 8
+turns.</li>
+<li><strong>A retrieval query is built</strong> from the last two user messages plus the new
+one. A follow-up such as &quot;how was it deployed?&quot; has no topic of its own, so
+embedding it alone would match nothing.</li>
+<li><strong>Retrieval runs.</strong> The query is embedded and compared against every chunk.
+Chunks scoring below 0.25 are dropped; up to 8 of the rest are kept.</li>
+<li><strong>The system prompt is assembled</strong> from four parts:<ul>
+<li>the answering rules (use only the given material, 1 to 3 plain sentences,
+no markdown, because the reply is read aloud);</li>
+<li>the profile text;</li>
+<li>the full list of project titles, so &quot;what are his projects?&quot; always gets
+the complete list and not just the ones retrieval happened to return;</li>
+<li>the retrieved chunks, which supply the detail.</li>
+</ul>
+</li>
+<li><strong>A model answers.</strong> Claude is tried first. If it errors, refuses or returns
+nothing, Groq answers instead. After an authentication failure Claude is
+skipped for the rest of that process.</li>
+<li><strong>The reply is voiced.</strong> If ElevenLabs is configured, the server requests
+audio with an 8 second timeout. A slow or failed voice call never blocks the
+text answer.</li>
+<li><strong>The browser shows the text</strong> and plays the audio, or speaks the text with
+<code>speechSynthesis</code> if no audio came back.</li>
+</ol>
+<h2 id="the-rag-pipeline">The RAG pipeline</h2>
+<p>Everything is in <code>server/rag.js</code>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Load</td>
+<td>Reads every <code>.txt</code>, <code>.md</code> and <code>.docx</code> file in <code>data/projects/</code> and <code>data/knowledge/</code>.</td>
+</tr>
+<tr>
+<td>Split</td>
+<td>Splits on blank lines. Paragraphs over 800 characters are split at sentence ends.</td>
+</tr>
+<tr>
+<td>Merge</td>
+<td>Adjacent small paragraphs are joined back up to 800 characters, so short lines do not become hundreds of tiny chunks.</td>
+</tr>
+<tr>
+<td>Embed</td>
+<td>Each chunk becomes a 384-number vector, computed locally.</td>
+</tr>
+<tr>
+<td>Retrieve</td>
+<td>The question is embedded the same way and compared with every chunk by cosine similarity.</td>
+</tr>
+<tr>
+<td>Augment</td>
+<td>The best matches are added to the prompt for that one request.</td>
+</tr>
+</tbody></table></div>
+<p>Tuning constants at the top of the file:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Constant</th>
+<th>Value</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>RELEVANCE_THRESHOLD</code></td>
+<td>0.25</td>
+<td>Chunks below this score are dropped.</td>
+</tr>
+<tr>
+<td><code>DEFAULT_TOP_K</code></td>
+<td>8</td>
+<td>Maximum chunks sent to the model.</td>
+</tr>
+<tr>
+<td><code>MAX_CHUNK_LENGTH</code></td>
+<td>800</td>
+<td>Maximum characters per chunk.</td>
+</tr>
+</tbody></table></div>
+<p>Two things to know:</p>
+<ul>
+<li><strong>The index is built once per process.</strong> Changes in <code>server/data/</code> take
+effect only after a restart.</li>
+<li><strong><code>data/projects/</code> is loaded two ways.</strong> <code>loadWholeFilesFromDir</code> returns one
+item per file for the project cards. <code>loadChunksFromDir</code> returns many chunks
+per file for retrieval. Using the chunk loader for display shows one project
+as several duplicate cards.</li>
+</ul>
+<p>If <code>data/projects/</code> is empty, a few built-in example projects are used so the
+pipeline still has something to retrieve.</p>
+<h2 id="the-frontend">The frontend</h2>
+<ul>
+<li><strong>Profile.</strong> Name and facts are saved in <code>localStorage</code>. Each visitor&#39;s edits
+stay in their own browser.</li>
+<li><strong>Chat.</strong> <code>app.js</code> posts to <code>/api/chat</code> and appends the reply to the log.
+Markdown characters are stripped before display and speech.</li>
+<li><strong>Voice.</strong> Server audio is played when present. Otherwise the browser speaks
+the text. The mic button disables itself where speech recognition is not
+available.</li>
+<li><strong>Project cards.</strong> Rendered from <code>/api/projects</code>. Two lookup tables in
+<code>app.js</code> decorate a card by matching part of the project id:
+<code>PROJECT_LINKS</code> adds buttons and <code>PROJECT_STACK</code> adds technology chips. The
+card body comes from the markdown file.</li>
+<li><strong>Resume.</strong> When a question mentions the resume or CV, a download button
+appears beside the answer and the model is told not to recite the document.</li>
+</ul>
+<h2 id="adding-content">Adding content</h2>
+<p>Choose the folder by whether the content should appear as a card:</p>
+<ul>
+<li><code>server/data/projects/</code> — shown as a card and retrievable. One file per
+project, about 130 words.</li>
+<li><code>server/data/knowledge/</code> — retrievable only. Put the detail here.</li>
+</ul>
+<p>To import a webpage:</p>
+<pre><code class="language-bash">cd server
+node scrape-url.js &lt;url&gt; &lt;output-name&gt; [projects|knowledge]
+</code></pre>
+<p>Then restart the server.</p>
+<p>Everything in <code>server/data/</code> ships with the deployed function, and the chat can
+quote any of it. Treat the folder as public: remove names, internal links and
+credentials before adding a file.</p>
+<h2 id="deploying">Deploying</h2>
+<pre><code class="language-bash">vercel --prod
+vercel logs --follow
+</code></pre>
+<p><code>vercel.json</code> sends <code>/api/*</code> to <code>api/index.js</code> and bundles <code>server/data/**</code>
+into the function. Set the environment variables in the Vercel project
+settings.</p>
+<p>The first request after a cold start takes about 14 seconds, because the
+container downloads the embedding model and embeds every chunk before it can
+answer. Warm requests take under a second.</p>
+<h2 id="debugging-answers">Debugging answers</h2>
+<p>The server logs each chat turn:</p>
+<pre><code>[RAG] asked    : &quot;how was it deployed?&quot;
+[RAG] embedded : &quot;tell me about the encoder monitor how was it deployed?&quot;
+[RAG] matched  : 8 chunk(s), scores 0.612 → 0.431
+[RAG]   1. 0.612  automation-monitoring-encoders (part 3)
+[RAG] roster   : 6 project(s)
+[LLM] answered by claude-opus-5
+</code></pre>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Score</th>
+<th>Reading</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0.6 and above</td>
+<td>A solid match.</td>
+</tr>
+<tr>
+<td>0.3 to 0.4</td>
+<td>Weak. Expect a hedged answer.</td>
+</tr>
+<tr>
+<td><code>matched: NOTHING</code></td>
+<td>No chunk passed the threshold, so the model had only the profile and the project list.</td>
+</tr>
+</tbody></table></div>
+<p>If the first and last scores are nearly equal, the ranking did not tell the
+chunks apart, and the right one may have been left out.</p>
+<h2 id="limits">Limits</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Limit</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Message length</td>
+<td>2000 characters</td>
+</tr>
+<tr>
+<td>Profile length</td>
+<td>8000 characters</td>
+</tr>
+<tr>
+<td>History</td>
+<td>Last 8 turns</td>
+</tr>
+<tr>
+<td>Reply length</td>
+<td>450 tokens</td>
+</tr>
+<tr>
+<td>Request body</td>
+<td>200 KB</td>
+</tr>
+<tr>
+<td>Voice timeout</td>
+<td>8 seconds</td>
+</tr>
+</tbody></table></div>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Avatar — Flowchart</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --panel: #ffffff;
+    --ink: #1c2330;
+    --muted: #5d6878;
+    --line: #c3cad5;
+    --browser: #2f6fde;
+    --browser-bg: #e9f0fd;
+    --server: #0f8a6c;
+    --server-bg: #e4f5ef;
+    --ext: #9a4fd0;
+    --ext-bg: #f3e9fb;
+    --decide: #b86a00;
+    --decide-bg: #fdf1dc;
+    --stop: #c23b3b;
+    --stop-bg: #fbe9e9;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #12151b;
+      --panel: #1a1f28;
+      --ink: #e7ebf2;
+      --muted: #9aa5b5;
+      --line: #3a4352;
+      --browser: #7fa9f5;
+      --browser-bg: #1c2a44;
+      --server: #5fd0b0;
+      --server-bg: #15322b;
+      --ext: #c79bee;
+      --ext-bg: #2c2140;
+      --decide: #f0b35a;
+      --decide-bg: #3a2c12;
+      --stop: #f08a8a;
+      --stop-bg: #3d1e1e;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 32px 20px 64px;
+    background: var(--bg);
+    color: var(--ink);
+    font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  header { max-width: 1100px; margin: 0 auto 24px; }
+  h1 { margin: 0 0 6px; font-size: 26px; }
+  header p { margin: 0; color: var(--muted); max-width: 70ch; }
+  a { color: var(--browser); }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 16px; font-size: 13px; color: var(--muted); }
+  .legend span { display: inline-flex; align-items: center; gap: 7px; }
+  .swatch { width: 14px; height: 14px; border-radius: 4px; border: 2px solid; }
+  .swatch.browser { border-color: var(--browser); background: var(--browser-bg); }
+  .swatch.server  { border-color: var(--server);  background: var(--server-bg); }
+  .swatch.ext     { border-color: var(--ext);     background: var(--ext-bg); }
+  .swatch.decide  { border-color: var(--decide);  background: var(--decide-bg); border-radius: 999px; }
+  .swatch.stop    { border-color: var(--stop);    background: var(--stop-bg); }
+
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+  }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+
+  .chart {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 22px 20px 26px;
+  }
+  .chart h2 { margin: 0 0 4px; font-size: 18px; }
+  .chart > p { margin: 0 0 20px; color: var(--muted); font-size: 13.5px; }
+  .side { display: grid; gap: 24px; }
+
+  /* Flow: a vertical stack of nodes joined by arrows */
+  .flow { display: flex; flex-direction: column; align-items: center; }
+  .node {
+    width: 100%;
+    max-width: 440px;
+    padding: 10px 14px;
+    border: 2px solid;
+    border-radius: 10px;
+    text-align: center;
+  }
+  .node b { display: block; font-size: 14.5px; }
+  .node small { display: block; margin-top: 2px; font-size: 12.5px; color: var(--muted); }
+  .node code, .note code {
+    font: 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    background: rgba(127,127,127,.16);
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+  .browser { border-color: var(--browser); background: var(--browser-bg); }
+  .server  { border-color: var(--server);  background: var(--server-bg); }
+  .ext     { border-color: var(--ext);     background: var(--ext-bg); }
+  .stop    { border-color: var(--stop);    background: var(--stop-bg); }
+  .decide  { border-color: var(--decide);  background: var(--decide-bg); border-radius: 999px; padding-left: 24px; padding-right: 24px; }
+
+  /* Arrow between two nodes, with an optional label */
+  .arrow {
+    position: relative;
+    width: 2px;
+    height: 26px;
+    background: var(--line);
+    margin: 3px 0 9px;
+    flex: none;
+  }
+  .arrow::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -6px;
+    transform: translateX(-50%);
+    border: 6px solid transparent;
+    border-top-color: var(--line);
+    border-bottom: 0;
+  }
+  .arrow[data-label] { height: 34px; }
+  .arrow[data-label]::before {
+    content: attr(data-label);
+    position: absolute;
+    left: 10px;
+    top: 6px;
+    white-space: nowrap;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  /* A decision splits into side-by-side branches */
+  .split {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+    align-items: start;
+  }
+  .branch { display: flex; flex-direction: column; align-items: center; }
+  .branch .node { max-width: none; }
+  .tag {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--decide);
+    margin: 2px 0 -2px;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+  }
+
+  .note {
+    margin-top: 18px;
+    padding: 10px 12px;
+    border-left: 3px solid var(--line);
+    font-size: 13px;
+    color: var(--muted);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>AI Avatar — how it works</h1>
+  <p>Three flows: answering a question, building the search index when the server starts, and rendering the project cards. The <a href="/ai-avatar-docs.html">documentation</a> has the detail behind each step.</p>
+  <div class="legend">
+    <span><i class="swatch browser"></i>Browser</span>
+    <span><i class="swatch server"></i>Server (Express)</span>
+    <span><i class="swatch ext"></i>External service</span>
+    <span><i class="swatch decide"></i>Decision</span>
+    <span><i class="swatch stop"></i>Error response</span>
+  </div>
+</header>
+
+<main>
+
+  <!-- 1. Chat turn -->
+  <section class="chart">
+    <h2>1. Answering a question</h2>
+    <p>Runs on every message sent from the chat panel.</p>
+
+    <div class="flow">
+      <div class="node browser"><b>Visitor types or speaks a question</b><small>Speech is turned into text by the browser</small></div>
+      <div class="arrow"></div>
+      <div class="node browser"><b>POST /api/chat</b><small>Sends <code>profile</code>, <code>message</code> and <code>history</code></small></div>
+      <div class="arrow"></div>
+      <div class="node decide"><b>Is the message present and under 2000 characters?</b></div>
+
+      <div class="split">
+        <div class="branch">
+          <div class="arrow"></div>
+          <div class="tag">No</div>
+          <div class="arrow"></div>
+          <div class="node stop"><b>400</b><small>Request rejected</small></div>
+        </div>
+        <div class="branch">
+          <div class="arrow"></div>
+          <div class="tag">Yes</div>
+          <div class="arrow"></div>
+          <div class="node server"><b>Build the retrieval query</b><small>Last two user messages + the new one</small></div>
+        </div>
+      </div>
+
+      <div class="arrow"></div>
+      <div class="node server"><b>Embed the query and score every chunk</b><small>Cosine similarity against the in-memory index</small></div>
+      <div class="arrow"></div>
+      <div class="node decide"><b>Any chunk scoring 0.25 or higher?</b></div>
+
+      <div class="split">
+        <div class="branch">
+          <div class="arrow"></div>
+          <div class="tag">Yes</div>
+          <div class="arrow"></div>
+          <div class="node server"><b>Keep the top 8</b></div>
+        </div>
+        <div class="branch">
+          <div class="arrow"></div>
+          <div class="tag">No</div>
+          <div class="arrow"></div>
+          <div class="node server"><b>No project detail</b><small>Profile and project list only</small></div>
+        </div>
+      </div>
+
+      <div class="arrow"></div>
+      <div class="node server"><b>Assemble the system prompt</b><small>Rules + profile + full project list + retrieved chunks</small></div>
+      <div class="arrow"></div>
+      <div class="node decide"><b>Is Claude configured and working?</b></div>
+
+      <div class="split">
+        <div class="branch">
+          <div class="arrow"></div>
+          <div class="tag">Yes</div>
+          <div class="arrow"></div>
+          <div class="node ext"><b>Claude answers</b><small>On error, refusal or empty reply, falls to Groq</small></div>
+        </div>
+        <div class="branch">
+          <div class="arrow"></div>
+          <div class="tag">No</div>
+          <div class="arrow"></div>
+          <div class="node ext"><b>Groq answers</b><small>llama-3.3-70b-versatile</small></div>
+        </div>
+        <div class="branch">
+          <div class="arrow"></div>
+          <div class="tag">Neither works</div>
+          <div class="arrow"></div>
+          <div class="node stop"><b>502</b><small>No model could answer</small></div>
+        </div>
+      </div>
+
+      <div class="arrow"></div>
+      <div class="node decide"><b>Is ElevenLabs configured?</b></div>
+
+      <div class="split">
+        <div class="branch">
+          <div class="arrow"></div>
+          <div class="tag">Yes</div>
+          <div class="arrow"></div>
+          <div class="node ext"><b>Generate audio</b><small>8 second timeout; failure is ignored</small></div>
+        </div>
+        <div class="branch">
+          <div class="arrow"></div>
+          <div class="tag">No</div>
+          <div class="arrow"></div>
+          <div class="node server"><b>Skip audio</b></div>
+        </div>
+      </div>
+
+      <div class="arrow"></div>
+      <div class="node server"><b>Respond</b><small><code>{ reply }</code> or <code>{ reply, audio }</code></small></div>
+      <div class="arrow"></div>
+      <div class="node browser"><b>Show the text and speak it</b><small>Plays the audio, or uses the browser voice if none was sent</small></div>
+    </div>
+  </section>
+
+  <div class="side">
+
+    <!-- 2. Index build -->
+    <section class="chart">
+      <h2>2. Building the index</h2>
+      <p>Runs once when the server process starts.</p>
+
+      <div class="flow">
+        <div class="node server"><b>Read the files</b><small><code>data/projects/</code> and <code>data/knowledge/</code></small></div>
+        <div class="arrow"></div>
+        <div class="node server"><b>Split into paragraphs</b><small>Long ones are cut at sentence ends</small></div>
+        <div class="arrow"></div>
+        <div class="node server"><b>Merge small neighbours</b><small>Up to 800 characters per chunk</small></div>
+        <div class="arrow"></div>
+        <div class="node server"><b>Embed each chunk</b><small>all-MiniLM-L6-v2, 384 numbers, runs locally</small></div>
+        <div class="arrow"></div>
+        <div class="node server"><b>Hold the index in memory</b><small>Logs <code>[RAG] index ready</code></small></div>
+      </div>
+
+      <div class="note">Edits to <code>server/data/</code> are picked up only after a restart. On Vercel this build is why the first request after a cold start takes about 14 seconds.</div>
+    </section>
+
+    <!-- 3. Project cards -->
+    <section class="chart">
+      <h2>3. Showing the project cards</h2>
+      <p>Runs when the page loads.</p>
+
+      <div class="flow">
+        <div class="node browser"><b>GET /api/projects</b></div>
+        <div class="arrow"></div>
+        <div class="node server"><b>Read <code>data/projects/</code></b><small>One item per file, not per chunk</small></div>
+        <div class="arrow"></div>
+        <div class="node browser"><b>Render one card per project</b><small>Body text comes from the markdown file</small></div>
+        <div class="arrow"></div>
+        <div class="node browser"><b>Add buttons and tech chips</b><small><code>PROJECT_LINKS</code> and <code>PROJECT_STACK</code> in app.js</small></div>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+</body>
+</html>

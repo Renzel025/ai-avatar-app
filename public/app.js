@@ -433,6 +433,36 @@
   // so the source of truth stays behind the workspace's own access control.
   const PROJECT_LINKS = [
     {
+      match: "web-recording-analyst",
+      href: "/web-recording-analyst-docs.html",
+      label: "Documentation & flow chart",
+      icon: svg('<path d="M9 3h6a1 1 0 0 1 1 1v1H8V4a1 1 0 0 1 1-1z" /><rect x="4" y="5" width="16" height="16" rx="2" /><path d="M8 11h8M8 15h5" />'),
+    },
+    {
+      match: "provider-test-automation",
+      href: "/provider-test-automation-flowchart.html",
+      label: "How it works (flowchart)",
+      icon: svg('<rect x="3" y="4" width="7" height="6" rx="1.5" /><rect x="14" y="14" width="7" height="6" rx="1.5" /><path d="M6.5 10v4a3 3 0 0 0 3 3H14" />'),
+    },
+    {
+      match: "provider-test-automation",
+      href: "/provider-test-automation-docs.html",
+      label: "Documentation",
+      icon: svg('<path d="M9 3h6a1 1 0 0 1 1 1v1H8V4a1 1 0 0 1 1-1z" /><rect x="4" y="5" width="16" height="16" rx="2" /><path d="M8 11h8M8 15h5" />'),
+    },
+    {
+      match: "ai-avatar-app",
+      href: "/ai-avatar-flowchart.html",
+      label: "How it works (flowchart)",
+      icon: svg('<rect x="3" y="4" width="7" height="6" rx="1.5" /><rect x="14" y="14" width="7" height="6" rx="1.5" /><path d="M6.5 10v4a3 3 0 0 0 3 3H14" />'),
+    },
+    {
+      match: "ai-avatar-app",
+      href: "/ai-avatar-docs.html",
+      label: "Documentation",
+      icon: svg('<path d="M9 3h6a1 1 0 0 1 1 1v1H8V4a1 1 0 0 1 1-1z" /><rect x="4" y="5" width="16" height="16" rx="2" /><path d="M8 11h8M8 15h5" />'),
+    },
+    {
       match: "emergency-flow-automation",
       href: "https://casinoplus.sg.larksuite.com/wiki/WzB9wQGljigiHEklAjOlrKYMgJg",
       label: "Architecture & deployment",
@@ -491,6 +521,21 @@
   // Demo clip per project. The files live in public/media/ and are served off
   // the CDN, so they never enter the serverless function bundle.
   const PROJECT_DEMO = [
+    {
+      match: "web-recording-analyst",
+      src: "/media/web-recording-analyst.mp4",
+      label: "Watch demo",
+    },
+    {
+      match: "provider-test-automation",
+      src: "/media/provider-test-automation.mp4",
+      label: "Watch demo",
+    },
+    {
+      match: "ai-avatar-app",
+      src: "/media/ai-avatar-app.mp4",
+      label: "Watch demo",
+    },
     {
       match: "automation-monitoring-encoders",
       src: "/media/automation-monitoring-encoders.mp4",
@@ -575,6 +620,24 @@
   // the demo videos use, since these are dense enough to need full screen.
   const PROJECT_IMAGE = [
     {
+      match: "web-recording-analyst",
+      src: "/media/web-recording-analyst-flow.png",
+      caption: "Process flow",
+      alt: "Flow chart in three lanes: the test automation uploads a recording, the server checks the upload token, stores the video and cuts frames in the background, then a reviewer opens the link, logs in with Lark and asks the assistant about the run.",
+    },
+    {
+      match: "provider-test-automation",
+      src: "/media/provider-test-automation-flow.png",
+      caption: "Process flow",
+      alt: "Flow: a listener reads an alert card from the Lark group and calls a runner, which logs in, opens the game, checks it loaded, places a bet and compares the balance with help from a vision model, posts an early report card, confirms the bet record, and finishes the card with a summary and a recording.",
+    },
+    {
+      match: "ai-avatar-app",
+      src: "/media/ai-avatar-app-flow.png",
+      caption: "Process flow",
+      alt: "Request flow: the browser sends a question to the chat endpoint, which builds a search query, retrieves the closest chunks from an in-memory index built at startup, assembles the prompt, asks Claude with Groq as fallback, optionally adds an ElevenLabs voice, and returns the reply for the browser to speak.",
+    },
+    {
       match: "lark-jenkins-deployment-automation",
       src: "/media/lark-jenkins-deployment-automation-flow.png",
       caption: "Process flow",
@@ -615,6 +678,18 @@
   // Tech chips per project — every entry appears verbatim in that project's
   // write-up; this only controls which ones get surfaced as chips.
   const PROJECT_STACK = [
+    {
+      match: "web-recording-analyst",
+      stack: ["Python", "FastAPI", "SQLAlchemy", "SQLite", "ffmpeg", "Claude", "Groq", "Lark OAuth", "nginx", "systemd"],
+    },
+    {
+      match: "provider-test-automation",
+      stack: ["Python", "SeleniumBase", "Playwright", "Midscene.js", "Gemini", "Claude", "adb / Android", "scrcpy", "ffmpeg", "Lark / Feishu", "macOS"],
+    },
+    {
+      match: "ai-avatar-app",
+      stack: ["Node.js", "Express", "RAG", "Transformers.js", "Claude", "Groq", "ElevenLabs", "Web Speech API", "Vercel"],
+    },
     {
       match: "emergency-flow-automation",
       stack: ["Python", "FastAPI", "Claude", "Lark / Feishu", "Alibaba Cloud ECS", "nginx", "systemd", "Jenkins"],
